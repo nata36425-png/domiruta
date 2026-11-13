@@ -1,3 +1,7 @@
+from estructuras.lista_doble import ListaDoble
+from Modelo.Pedido import Pedido
+
+
 class Cliente:
     def __init__(self, codigo: int, nombre: str, telefono: str, barrio: str) -> None:
         """Crea un cliente con su código, nombre, teléfono y barrio."""
@@ -6,7 +10,7 @@ class Cliente:
         self.nombre = nombre
         self.telefono = telefono
         self.barrio = barrio
-        # Historial pedido
+        self.historial: ListaDoble[Pedido] = ListaDoble()
 
     def __str__(self) -> str:
         """Devuelve el cliente como un texto legible."""

@@ -31,7 +31,7 @@ class Pedido:
         self.estado = EstadoPedido.EN_ESPERA
 
     def __str__(self) -> str:
-        "Devuelve el pedido cOMo un texto legible"
+        "Devuelve el pedido como un texto legible"
         # O(1): arma un texto con atributos fijos.
         marca = " [URGENTE]" if self.urgente else ""
         return (
