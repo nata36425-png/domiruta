@@ -3,6 +3,9 @@ from Modelo.Pedido import Pedido
 
 
 class Cliente:
+    """Devuelve los atributos del cliente"""
+
+    # O(1): Ya qjue registra datos fijos
     def __init__(self, codigo: int, nombre: str, telefono: str, barrio: str) -> None:
         """Crea un cliente con su código, nombre, teléfono y barrio."""
         # O(1): solo asigna atributos.

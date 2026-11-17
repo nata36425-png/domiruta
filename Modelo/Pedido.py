@@ -11,6 +11,9 @@ class EstadoPedido(Enum):
 
 
 class Pedido:
+    """Devuelve los atributos del pedido"""
+
+    # O(1): Ya que recibe datos fijos
 
     def __init__(
         self,

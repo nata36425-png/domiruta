@@ -8,6 +8,7 @@ T = TypeVar("T")
 class ListaDoble(Generic[T]):
     """Creamos la lista doble con sus atributos"""
 
+    # O(1): Ya que creamos la lista doble vacia
     def __init__(self) -> None:
         """Empezamos con la lista vacia"""
         # O(1)
@@ -131,7 +132,7 @@ class ListaDoble(Generic[T]):
 
     def imprimir_reversa(self) -> None:
         """Muestra los nodos desde el ultimo que se creo hasta el primer nodo creado"""
-        # O(1) Ya que voltea toda la lista recorriendo desde el ultimo hasta el nodo inicial
+        # O(n) Ya que voltea toda la lista recorriendo desde el ultimo hasta el nodo inicial
         if self.esta_vacia():
             print("[]")
             return

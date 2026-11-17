@@ -9,6 +9,8 @@ T = TypeVar("T")
 class ListaEnlazada(Generic[T]):
     """Creamos la lista con el nodo simple iniciando desde la cabeza hasta la cola"""
 
+    # O(1) Creamos la lista
+
     def __init__(self) -> None:
         """Creamos la lista vacia"""
         # O(1)
@@ -17,7 +19,7 @@ class ListaEnlazada(Generic[T]):
         self._tamano: int = 0
 
     def insertar_inicio(self, dato: T) -> None:
-
+        """Insertamos un dato al inicio de la lista"""
         # O(1): insertar al inicio
         nuevo = Nodo(dato)
         nuevo.siguiente = self._cabeza
@@ -27,8 +29,8 @@ class ListaEnlazada(Generic[T]):
         self._tamano += 1
 
     def insertar_final(self, dato: T) -> None:
-
-        # O(1)
+        """Insertamos el dato al final de la lsita"""
+        # O(1): Ya que requiere mntener la referencia a la cola
         nuevo = Nodo(dato)
         if self._tamano == 0:
             self._cabeza = nuevo
@@ -39,8 +41,8 @@ class ListaEnlazada(Generic[T]):
         self._tamano += 1
 
     def insertar_en(self, pos: int, dato: T) -> None:
-
-        # O(n)
+        """Validamos una posicion e insertamos el dato"""
+        # O(n): Valida que la opcion exista
         if pos < 0 or pos > self._tamano:
             raise IndexError("Posición inválida")
         if pos == 0:
@@ -57,8 +59,8 @@ class ListaEnlazada(Generic[T]):
             self._tamano += 1
 
     def eliminar(self, dato: T) -> bool:
-
-        # O(n)
+        """Elimina un dato que se requiera"""
+        # O(n): Ya que elimina la primera coincidencia y en el peor de los casos recorre toda la lista
         if self._cabeza is None:
             return False
         if self._cabeza._dato == dato:

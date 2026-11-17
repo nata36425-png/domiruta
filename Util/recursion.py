@@ -11,8 +11,8 @@ def sumar_valores(nodo) -> float:
 
 def contar_urgentes(nodo) -> int:
     """Devuelve la cantidad de pedidos urgentes que hay."""
-    # Tipo de recursión: De cola, porque ya no queda nada si no se llama el caso recursivo
-    # Complejidad: Tiempo O(1), espacio O(1) ya que solo registra y cuenta si hay pedidos urgentes, no suma nada.
+    # Tipo de recursión: lineal, porque ya no queda nada si no se llama el caso recursivo
+    # Complejidad: Tiempo O(n), espacio O(n) ya que registra y cuenta si hay pedidos urgentes, va sumando el numero de urgentes.
 
     if (
         nodo is None
@@ -60,6 +60,7 @@ def imprimir_reversa_recursivo(nodo) -> None:
 def invertir_lista(nodo):
     """invierte físicamente la lista simple y devuelve la nueva cabeza"""
     # Tipo de recursion: Lineal ya que despues de hacer la llamada de la función quedan pendientes 2 asignaciones
+    # Complejidad: Tiempo O(n), espacio O(n), Ya que recorre la lista y toiene llamadas pendientes en cada nodo.
     if (
         nodo is None or nodo._siguiente is None
     ):  # Caso base: Si el nodo es None o uno de los nodos esta vacio la lista ya esta invertida.
