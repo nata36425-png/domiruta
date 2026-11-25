@@ -1,8 +1,8 @@
 from estructuras.lista_enlazada import ListaEnlazada
-from Modelo.cliente import Cliente
-from Modelo.Pedido import Pedido
-from Util.recursion import sumar_valores
-from typing import Generic, Optional, T
+from modelo.cliente import Cliente
+from modelo.pedido import Pedido
+from util.recursion import sumar_valores
+from typing import Generic, Optional
 
 
 def buscar_cliente(clientes: ListaEnlazada, codigo: int) -> Optional[Cliente]:

@@ -1,5 +1,5 @@
 from estructuras.lista_doble import ListaDoble
-from Modelo.Pedido import Pedido
+from modelo.pedido import Pedido
 
 
 class Cliente:
