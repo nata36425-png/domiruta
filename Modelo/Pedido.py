@@ -2,7 +2,7 @@ from enum import Enum
 
 
 class EstadoPedido(Enum):
-    """"""
+    """Representa los posibles estados de cada pedido"""
 
     EN_ESPERA = "EN_ESPERA"
     ASIGNADO = "ASIGNADO"
@@ -31,7 +31,7 @@ class Pedido:
         self.valor = valor
         self.barrio_destino = barrio_destino
         self.urgente = urgente
-        self.estado = EstadoPedido.EN_ESPERA
+        self.estado: EstadoPedido = EstadoPedido.EN_ESPERA
 
     def __str__(self) -> str:
         "Devuelve el pedido como un texto legible"

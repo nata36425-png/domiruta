@@ -1,4 +1,4 @@
-from estructuras.lista_doble import ListaDoble
+from estructuras.lista_enlazada import ListaEnlazada
 from modelo.pedido import Pedido
 
 
@@ -13,7 +13,7 @@ class Cliente:
         self.nombre = nombre
         self.telefono = telefono
         self.barrio = barrio
-        self.historial: ListaDoble[Pedido] = ListaDoble()
+        self.historial: ListaEnlazada[Pedido] = ListaEnlazada()
 
     def __str__(self) -> str:
         """Devuelve el cliente como un texto legible."""
@@ -22,3 +22,16 @@ class Cliente:
             f"Cliente #{self.codigo} | {self.nombre} | "
             f"Tel: {self.telefono} | Barrio: {self.barrio}"
         )
+
+    def __lt__(self, otro: "Cliente") -> bool:
+        """Compara si un cliente tiene un código menor que otro."""
+        # O(1): Compara dos códigos.
+        return self.codigo < otro.codigo
+
+    def __eq__(self, otro: object) -> bool:
+        "Comparamos dos clientes mediante su código"
+        # O (1): Verifica el tipo y compara los códigos
+
+        if not isinstance(otro, Cliente):
+            return False
+        return self.codigo == otro.codigo

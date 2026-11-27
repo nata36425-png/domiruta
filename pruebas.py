@@ -1,82 +1,207 @@
-from contextlib import redirect_stdout
-from io import StringIO
-from unittest.mock import patch
-
 from estructuras.lista_enlazada import ListaEnlazada
-from main import buscar_cliente, registrar_cliente, mostrar_menu, main
+from modelo.cliente import Cliente
+from modelo.pedido import Pedido, EstadoPedido
+from modelo.operacion import Operacion
+from util.recursion import (
+    sumar_valores,
+    contar_urgentes,
+    buscar_recursivo,
+    invertir_lista,
+)
 
 
-def con_entradas(entradas: list, funcion, *args):
-    """Ejecuta funcion con input() simulado y devuelve (resultado, texto impreso)."""
-    salida = StringIO()
-    with patch("builtins.input", side_effect=entradas):
-        with redirect_stdout(salida):
-            resultado = funcion(*args)
-    return resultado, salida.getvalue()
+def probar_lista_enlazada():
+    """Comprueba el funcionamiento de la lista simple."""
+
+    lista = ListaEnlazada[int]()
+
+    # Prueba de lista vacía
+    assert lista.esta_vacia() is True
+    assert lista.eliminar(10) is False
+
+    # Prueba de inserciones
+    lista.insertar_inicio(20)
+    lista.insertar_inicio(10)
+    lista.insertar_final(40)
+    lista.insertar_en(2, 30)
+
+    print("Lista inicial:", lista)
+
+    assert len(lista) == 4
+    assert lista.obtener(2) == 30
+    assert lista.buscar(20) == 1
+    assert lista.buscar(100) == -1
+
+    # Prueba de eliminación intermedia
+    assert lista.eliminar(20) is True
+    assert lista.obtener(1) == 30
+    assert len(lista) == 3
+
+    print("Lista después de eliminar 20:", lista)
+
+    # Prueba de eliminación de extremos
+    assert lista.eliminar(10) is True
+    assert lista.eliminar(40) is True
+    assert len(lista) == 1
+
+    # Prueba de eliminación del único nodo
+    assert lista.eliminar(30) is True
+    assert lista.esta_vacia() is True
+    assert len(lista) == 0
+    assert lista._cola is None
+
+    print("Todas las pruebas de ListaEnlazada pasaron.")
 
 
-def prueba_registrar_cliente_valido() -> None:
-    clientes = ListaEnlazada()
-    con_entradas(["1", "Ana", "300", "Centro"], registrar_cliente, clientes)
-    assert len(clientes) == 1, f"tamaño {len(clientes)}"
-    assert buscar_cliente(clientes, 1).nombre == "Ana"
+def probar_cliente():
+    """Comprueba la creación y comparación de clientes."""
+
+    cliente1 = Cliente(101, "Laura", "3001234567", "Chipre")
+    cliente2 = Cliente(205, "Daniel", "3011234567", "Palermo")
+    cliente3 = Cliente(101, "Laura", "3001234567", "Chipre")
+
+    # Verificamos los atributos
+    assert cliente1.codigo == 101
+    assert cliente1.nombre == "Laura"
+
+    # Verificamos que el historial sea una lista simple vacía
+    assert isinstance(cliente1.historial, ListaEnlazada)
+    assert cliente1.historial.esta_vacia() is True
+
+    # Verificamos las comparaciones
+    assert cliente1 < cliente2
+    assert cliente1 == cliente3
+    assert cliente1 != cliente2
+
+    print(cliente1)
+    print("Todas las pruebas de Cliente pasaron.")
 
 
-def prueba_registrar_codigo_repetido() -> None:
-    clientes = ListaEnlazada()
-    con_entradas(["1", "Ana", "300", "Centro"], registrar_cliente, clientes)
-    _, texto = con_entradas(["1"], registrar_cliente, clientes)
-    assert len(clientes) == 1, "registro un codigo repetido"
-    assert "Ya existe" in texto
+def probar_pedido():
+    "Comprueba la creaciíon y estado de un pedido."
+
+    pedido = Pedido(1, 101, "Hamburguesa", 25000.0, "Chipre", True)
+
+    # Verificamos atributos
+    assert pedido.id == 1
+    assert pedido.codigo_cliente == 101
+    assert pedido.valor == 25000.0
+    assert pedido.urgente is True
+
+    # Verificamos su estado inicial
+    assert pedido.estado == EstadoPedido.EN_ESPERA
+
+    # Verificamos un cambio de estado
+    pedido.estado = EstadoPedido.ASIGNADO
+    assert pedido.estado == EstadoPedido.ASIGNADO
+
+    # Verificamos que el pedido se pueda agregar al historial
+    cliente = Cliente(101, "Laura", "3001234567", "Chipre")
+    cliente.historial.insertar_final(pedido)
+
+    assert len(cliente.historial) == 1
+    assert cliente.historial.obtener(0) is pedido
+
+    print(pedido)
+    print("Todas las pruebas de pedido pasaron")
 
 
-def prueba_registrar_codigo_con_letras() -> None:
-    clientes = ListaEnlazada()
-    _, texto = con_entradas(["abc"], registrar_cliente, clientes)
-    assert len(clientes) == 0
-    assert "invalido" in texto, f"imprimio: {texto!r}"
+def probar_operacion():
+    "Comprueba el almacenamiento de una operación"
+
+    pedido = Pedido(15, 101, "Pizza", 30000.0, "Chipre", False)
+
+    # Creamos una operación sin estado anterior
+    creacion = Operacion("CREAR", pedido)
+
+    assert creacion.tipo == "CREAR"
+    assert creacion.dato_afectado is pedido
+    assert creacion.estado_anterior is None
+
+    # Guardamos el estado antes de cancelar
+    cancelacion = Operacion("CANCELAR", pedido, pedido.estado)
+
+    pedido.estado = EstadoPedido.CANCELADO
+
+    assert cancelacion.tipo == "CANCELAR"
+    assert cancelacion.dato_afectado is pedido
+    assert cancelacion.estado_anterior == EstadoPedido.EN_ESPERA
+    assert pedido.estado == EstadoPedido.CANCELADO
+
+    # Simulamos la restauracion del estado anterior
+    pedido.estado = cancelacion.estado_anterior
+
+    assert pedido.estado == EstadoPedido.EN_ESPERA
+
+    print("Todoas las pruebas de Operacion pasaron.")
 
 
-def prueba_registrar_nombre_vacio() -> None:
-    clientes = ListaEnlazada()
-    _, texto = con_entradas(["1", "", "300", "Centro"], registrar_cliente, clientes)
-    assert len(clientes) == 0, "registro un cliente sin nombre"
-    assert "incompletos" in texto
+def probar_recursion():
+    """Probamos las funciones recursivas"""
 
+    cliente = Cliente(101, "Laura", "3001234567", "Chipre")
 
-def prueba_mostrar_menu() -> None:
-    opcion, _ = con_entradas(["3"], mostrar_menu)
-    assert opcion == 3
-    opcion, _ = con_entradas(["hola"], mostrar_menu)
-    assert opcion == 0, "con letras debe devolver 0"
+    pedido1 = Pedido(1, 101, "Pizza", 10000.0, "Chipre", True)
+    pedido2 = Pedido(2, 101, "Hamburguesa", 20000.0, "Chipre", False)
+    pedido3 = Pedido(3, 101, "Sushi", 30000.0, "Chipre", True)
 
+    cliente.historial.insertar_final(pedido1)
+    cliente.historial.insertar_final(pedido2)
+    cliente.historial.insertar_final(pedido3)
 
-def prueba_main_sesion_completa() -> None:
-    # letras, opción inexistente, registrar a Ana, salir
-    entradas = ["abc", "9", "1", "1", "Ana", "300", "Centro", "5"]
-    _, texto = con_entradas(entradas, main)
-    assert (
-        texto.count("Opcion invalida") == 2
-    ), f"encontro {texto.count('Opcion invalida')} veces; imprimio: {texto!r}"
-    assert "Cliente Ana registrado" in texto
-    assert "Hasta pronto" in texto
+    # Prueba de sumar valores
+    total = sumar_valores(cliente.historial._cabeza)
+    assert total == 60000.0
+    print("Total de pedidos: ", total)
 
+    # Contar urgentes prueba
+    urgentes = contar_urgentes(cliente.historial._cabeza)
+    assert urgentes == 2
+    print("Pedidos urgentes: ", urgentes)
 
-def ejecutar(prueba) -> None:
-    """Ejecuta una prueba y muestra PASA, FALLA o ERROR en la terminal."""
-    try:
-        prueba()
-        print(f"PASA   {prueba.__name__}")
-    except AssertionError as error:
-        print(f"FALLA  {prueba.__name__} {error}")
-    except Exception as error:
-        print(f"ERROR  {prueba.__name__} {type(error).__name__}: {error}")
+    # Prueba busqueda recursiva
+    assert buscar_recursivo(cliente.historial._cabeza, pedido2) is True
+    print("Busqueda recursiva correcta.")
+
+    # Prueba de inversión
+    lista = ListaEnlazada[int]()
+
+    lista.insertar_final(1)
+    lista.insertar_final(2)
+    lista.insertar_final(3)
+    lista.insertar_final(4)
+
+    print("Lista original: ", lista)
+
+    cabeza_anterior = lista._cabeza
+    lista._cabeza = invertir_lista(lista._cabeza)
+    lista._cola = cabeza_anterior
+
+    assert lista.obtener(0) == 4
+    assert lista.obtener(1) == 3
+    assert lista.obtener(2) == 2
+    assert lista.obtener(3) == 1
+    assert len(lista) == 4
+
+    print("Lista invertida: ", lista)
+
+    # Verificamos que la nueva cola funcione
+    lista.insertar_final(5)
+    assert lista.obtener(4) == 5
+
+    # Pruebas de caso base
+    assert sumar_valores(None) == 0.0
+    assert contar_urgentes(None) == 0
+    assert buscar_recursivo(None, 10) is False
+    assert invertir_lista(None) is None
+    assert buscar_recursivo(lista._cabeza, 99) is False
+
+    print("Todas las pruebas de recursión pasan")
 
 
 if __name__ == "__main__":
-    ejecutar(prueba_registrar_cliente_valido)
-    ejecutar(prueba_registrar_codigo_repetido)
-    ejecutar(prueba_registrar_codigo_con_letras)
-    ejecutar(prueba_registrar_nombre_vacio)
-    ejecutar(prueba_mostrar_menu)
-    ejecutar(prueba_main_sesion_completa)
+    probar_lista_enlazada()
+    probar_cliente()
+    probar_pedido()
+    probar_operacion()
+    probar_recursion()

@@ -22,7 +22,7 @@ class ListaEnlazada(Generic[T]):
         """Insertamos un dato al inicio de la lista"""
         # O(1): insertar al inicio
         nuevo = Nodo(dato)
-        nuevo.siguiente = self._cabeza
+        nuevo._siguiente = self._cabeza
         self._cabeza = nuevo
         if self._tamano == 0:
             self._cola = nuevo
@@ -76,7 +76,7 @@ class ListaEnlazada(Generic[T]):
             actual = actual._siguiente
         if actual is None:
             return False
-        anterior._siguente = actual._siguiente
+        anterior._siguiente = actual._siguiente
         if actual is self._cola:
             self._cola = anterior
         self._tamano -= 1
@@ -112,7 +112,7 @@ class ListaEnlazada(Generic[T]):
 
     def __len__(self) -> int:
         """Nos devuelve la cantidad de nodos que tenemos en la lista"""
-        # O(1) Ya que lee los nodos que hay y retorna la cantidad que tengamos
+        # O(1) """Retorna la cantidad de elementos de la lista."""
         return self._tamano
 
     def esta_vacia(self) -> bool:
