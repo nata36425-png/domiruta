@@ -8,6 +8,7 @@ from util.recursion import (
     buscar_recursivo,
     invertir_lista,
 )
+from estructuras.pila import Pila
 
 
 def probar_lista_enlazada():
@@ -199,9 +200,64 @@ def probar_recursion():
     print("Todas las pruebas de recursión pasan")
 
 
+def probar_pila():
+    """Comp´rueba el funcionamiento de la pila"""
+
+    pila = Pila[int]()
+
+    # Prueba de pila vacia
+    assert pila.esta_vacia() is True
+    assert len(pila) == 0
+
+    # Prueba de apilar
+    pila.apilar(10)
+    pila.apilar(20)
+    pila.apilar(30)
+
+    assert len(pila) == 3
+    assert pila.esta_vacia() is False
+
+    # Prueba de cima
+    assert pila.cima() == 30
+    assert len(pila) == 3
+
+    # Prueba del principio LIFO
+    assert pila.desapilar() == 30
+    assert pila.desapilar() == 20
+    assert pila.desapilar() == 10
+
+    # Verificamos que vuelva a estar vacía
+    assert pila.esta_vacia() is True
+    assert len(pila) == 0
+
+    # Prueba de desapilar una pila vacía
+    try:
+        pila.desapilar()
+    except IndexError:
+        print("IndexError controlado correctamente.")
+    else:
+        raise AssertionError("Se esperaba un IndexError.")
+
+    # Prueba de consultar la cima vacía
+    try:
+        pila.cima()
+    except IndexError:
+        print("IndexError en cima controlado correctamente.")
+    else:
+        raise AssertionError("Se esperaba un IndexError.")
+
+    # Verificamos que podamos reutilizar la pila
+    pila.apilar(40)
+    assert pila.cima() == 40
+    assert len(pila) == 1
+
+    print("Todas las pruebas de Pila pasaron.")
+
+
 if __name__ == "__main__":
     probar_lista_enlazada()
     probar_cliente()
     probar_pedido()
     probar_operacion()
     probar_recursion()
+    probar_pila()

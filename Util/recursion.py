@@ -8,7 +8,8 @@ T = TypeVar("T")
 def sumar_valores(nodo: Optional[Nodo[Pedido]]) -> float:
     """Devuelve la suma de los valores de todos los pedidos desde este nodo."""
     # Tipo de recursión: lineal, porque después de la llamada todavía falta sumar.
-    # Complejidad: tiempo O(n), espacio O(n) por las llamadas pendientes.
+    # Complejidad: tiempo O(n)
+    # espacio O(n) por las llamadas pendientes.
 
     if nodo is None:  # Caso base: nodo es None, ya no hay pedidos y la suma es 0.
         return 0.0
@@ -20,7 +21,9 @@ def sumar_valores(nodo: Optional[Nodo[Pedido]]) -> float:
 def contar_urgentes(nodo) -> int:
     """Cuenta la cantidad de pedidos urgentes que hay."""
     # Tipo de recursión: lineal, porque ya no queda nada si no se llama el caso recursivo
-    # Complejidad: Tiempo O(n), espacio O(n) ya que registra y cuenta si hay pedidos urgentes, va sumando el numero de urgentes.
+    # Complejidad: Tiempo O(n)
+    # espacio O(n) ya que registra y cuenta si hay pedidos urgentes,
+    # va sumando el numero de urgentes.
 
     if (
         nodo is None
@@ -38,11 +41,15 @@ def contar_urgentes(nodo) -> int:
 def buscar_recursivo(nodo, dato) -> bool:
     """Indica si el dato que se busco de la lista"""
     # Tiempo de recursión: De cola ya que no queda nada pendiente y solo queda la recursion.
-    # Complejidad: tiempo O(n), espacio O(n) ya que en el peor de los casos debe recorrer toda la lista si esta al final o no esta.
+    # Complejidad: tiempo O(n)
+    # espacio O(n) ya que en el peor de los casos debe recorrer 
+    # toda la lista si esta al final o no esta.
 
     if (
         nodo is None
-    ):  # Caso base: Si el nodo es None no hay un dato en la lista que buscar y retorna Flase es decir que el dato no estas.
+    ):  
+    # Caso base: Si el nodo es None no hay un dato en la lista que buscar y
+    # retorna Flase es decir que el dato no estas.
         return False
 
     if (
@@ -52,13 +59,15 @@ def buscar_recursivo(nodo, dato) -> bool:
 
     return buscar_recursivo(
         nodo._siguiente, dato
-    )  # Caso recursivo: Pregunta al nodo siguiente si el dato es el buscado y lo compara.
+    )  
+    # Caso recursivo: Pregunta al nodo siguiente si el dato es el buscado y lo compara.
 
 
 def invertir_lista(nodo):
     """invierte físicamente la lista simple y devuelve la nueva cabeza"""
     # Tipo de recursion: Lineal ya que despues de hacer la llamada de la función quedan pendientes 2 asignaciones
-    # Complejidad: Tiempo O(n), espacio O(n), Ya que recorre la lista y toiene llamadas pendientes en cada nodo.
+    # Complejidad: Tiempo O(n)
+    # espacio O(n), Ya que recorre la lista y toiene llamadas pendientes en cada nodo.
     if (
         nodo is None or nodo._siguiente is None
     ):  # Caso base: Si el nodo es None o uno de los nodos esta vacio la lista ya esta invertida.
