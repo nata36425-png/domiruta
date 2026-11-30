@@ -1,8 +1,9 @@
+from typing import Optional
+
 from estructuras.lista_enlazada import ListaEnlazada
 from modelo.cliente import Cliente
 from modelo.pedido import Pedido
 from util.recursion import sumar_valores, contar_urgentes
-from typing import Optional
 
 
 def buscar_cliente(clientes: ListaEnlazada[Cliente], codigo: int) -> Optional[Cliente]:
@@ -72,7 +73,7 @@ def crear_pedido(clientes: ListaEnlazada[Cliente], siguiente_id: int) -> int:
     except ValueError:
         print("Valor invalido")
         return siguiente_id
-    if not (0 < valor < float("inf")):
+    if not 0 < valor < float("inf"):
         print("El valor debe ser psoitivo y finito")
         return siguiente_id
 
@@ -181,7 +182,6 @@ def mostrar_menu() -> int:
 
 
 def main() -> None:
-    """"""
     """Muestra el menu en un ciclo y atiende cada opcion hasta que se elige salir."""
     # O(n): Ya que recorre todas los metodos definidos
     clientes = ListaEnlazada[Cliente]()
