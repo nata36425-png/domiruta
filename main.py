@@ -123,6 +123,46 @@ def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
         actual = actual._siguiente
 
 
+def mostrar_total(clientes: ListaEnlazada[Cliente]) -> None:
+    """Muestra el valor total de los pedidos de un cliente"""
+    # O(n) ya que debe buscar el cliente y sus pedidos
+
+    try:
+        codigo = int(input("Ingrese el código del cliente: "))
+    except ValueError:
+        print("Código invalido")
+        return
+    cliente = buscar_cliente(clientes, codigo)
+
+    if cliente is None:
+        print("El cliente no existe")
+        return
+    total = sumar_valores(cliente.historial._cabeza)
+
+    print(f"El total de pedidos de {cliente.nombre}: ${total:.2f}")
+
+
+def mostrar_urgentes(clientes: ListaEnlazada[Cliente]) -> None:
+    """Muestra la cantidad urgente de pedidos que tiene un cliente"""
+    # O(n) Busca al cliente y sus pedidos urgentes
+
+    try:
+        codigo = int(input("Ingrese el código del cliente: "))
+    except ValueError:
+        print("Código invalido")
+        return
+
+    cliente = buscar_cliente(clientes, codigo)
+
+    if cliente is None:
+        print("El cliente no existe")
+        return
+
+    cantidad = contar_urgentes(cliente.historial._cabeza)
+
+    print(f"Estos son los pedidios urgentes de {cliente.nombre}: {cantidad} ")
+
+
 def mostrar_menu() -> int:
     """Devuelve el cliente, su pedido y las demas opciones que hay en el main"""
     # O(1): Muestra unos datos fijos
@@ -131,7 +171,8 @@ def mostrar_menu() -> int:
     print("2. crear pedido")
     print("3. ver historial")
     print("4. Ver total")
-    print("5. Salir")
+    print("5. Mostrar pedidos urgentes")
+    print("6. Salir")
 
     try:
         return int(input("Elija una opción: "))
@@ -159,9 +200,12 @@ def main() -> None:
             mostrar_historial(clientes)
 
         elif opcion == 4:
-            print("Funcionalidad pendiente")
+            mostrar_total(clientes)
 
         elif opcion == 5:
+            mostrar_urgentes(clientes)
+
+        elif opcion == 6:
             break
 
         else:
