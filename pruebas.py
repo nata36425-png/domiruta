@@ -9,6 +9,7 @@ from util.recursion import (
     invertir_lista,
 )
 from estructuras.pila import Pila
+from estructuras.tabla_hash import TablaHash
 
 
 def probar_lista_enlazada():
@@ -254,6 +255,210 @@ def probar_pila():
     print("Todas las pruebas de Pila pasaron.")
 
 
+def probar_tabla_hash():
+    """Comprueba la inserción y manejo de colisiones"""
+
+    tabla = TablaHash[str]()
+
+    tabla.insertar(3, "Laura")
+    tabla.insertar(14, "Daniel")
+    tabla.insertar(25, "Ana")
+
+    assert tabla._tamano == 3
+    assert len(tabla._tabla[3]) == 3
+
+    # Buscamos las claves existentes.
+    assert tabla.buscar(3) == "Laura"
+    assert tabla.buscar(14) == "Daniel"
+    assert tabla.buscar(25) == "Ana"
+
+    # Buscamos una clave inexistente en una posición ocupada.
+    assert tabla.buscar(36) is None
+
+    # Buscamos una clave en una posición vacía.
+    assert tabla.buscar(7) is None
+
+    # Actualizamos una clave existente.
+    print("Antes:", tabla.buscar(14))
+
+    tabla.insertar(14, "Carlos")
+
+    print("Después:", tabla.buscar(14))
+
+    assert tabla.buscar(14) == "Carlos"
+    assert tabla._tamano == 3
+
+    print("Todas las pruebas de inserción y búsqueda pasaron.")
+
+
+def probar_eliminar_hash() -> None:
+    """Comprueba la eliminación de entradas de la tabla hash."""
+
+    tabla = TablaHash[str]()
+
+    # Eliminar de una tabla vacía.
+    assert tabla.eliminar(3) is False
+
+    tabla.insertar(3, "Laura")
+    tabla.insertar(14, "Daniel")
+    tabla.insertar(25, "Ana")
+
+    # Eliminar una entrada intermedia.
+    assert tabla.eliminar(14) is True
+    assert tabla.buscar(14) is None
+    assert tabla._tamano == 2
+
+    # Verificar que los demás elementos siguen existiendo.
+    assert tabla.buscar(3) == "Laura"
+    assert tabla.buscar(25) == "Ana"
+
+    # Intentar eliminar una clave inexistente.
+    assert tabla.eliminar(36) is False
+    assert tabla._tamano == 2
+
+    # Eliminar el primer elemento.
+    assert tabla.eliminar(3) is True
+    assert tabla._tamano == 1
+
+    # Eliminar el último elemento.
+    assert tabla.eliminar(25) is True
+    assert tabla._tamano == 0
+    assert tabla._tabla[3] is None
+
+    # Comprobar que podemos reutilizar la posición.
+    tabla.insertar(14, "Carlos")
+    assert tabla.buscar(14) == "Carlos"
+    assert tabla._tamano == 1
+
+    print("Todas las pruebas de eliminación de TablaHash pasaron.")
+
+
+def probar_factor_carga() -> None:
+    """Comprueba el cálculo del factor de carga."""
+
+    tabla = TablaHash[str]()
+
+    # Tabla vacía.
+    assert tabla.factor_carga() == 0.0
+
+    # Insertamos tres elementos.
+    tabla.insertar(3, "Laura")
+    tabla.insertar(14, "Daniel")
+    tabla.insertar(25, "Ana")
+
+    assert tabla.factor_carga() == 3 / 11
+
+    print("Factor de carga inicial:", tabla.factor_carga())
+
+    # Actualizamos una clave existente.
+    tabla.insertar(14, "Carlos")
+
+    assert tabla.factor_carga() == 3 / 11
+
+    # Eliminamos un elemento.
+    tabla.eliminar(3)
+
+    assert tabla.factor_carga() == 2 / 11
+
+    print("Factor de carga después de eliminar:", tabla.factor_carga())
+
+    print("Todas las pruebas de factor de carga pasaron.")
+
+
+def probar_primos() -> None:
+    """Comprueba los métodos auxiliares de números primos."""
+
+    tabla = TablaHash[int]()
+
+    # Números que no son primos.
+    assert tabla._es_primo(-1) is False
+    assert tabla._es_primo(0) is False
+    assert tabla._es_primo(1) is False
+    assert tabla._es_primo(22) is False
+    assert tabla._es_primo(49) is False
+
+    # Números primos.
+    assert tabla._es_primo(2) is True
+    assert tabla._es_primo(11) is True
+    assert tabla._es_primo(23) is True
+    assert tabla._es_primo(97) is True
+
+    # Comprobamos las siguientes capacidades.
+    assert tabla._siguiente_primo(22) == 23
+    assert tabla._siguiente_primo(46) == 47
+    assert tabla._siguiente_primo(94) == 97
+    assert tabla._siguiente_primo(194) == 197
+
+    # Si ya es primo, retorna el mismo número.
+    assert tabla._siguiente_primo(23) == 23
+
+    print("Todas las pruebas de números primos pasaron.")
+
+
+def probar_redimensionamiento() -> None:
+    """Comprueba el redimensionamiento y conservación de datos."""
+
+    tabla = TablaHash[str]()
+
+    assert tabla._capacidad == 11
+
+    # Insertamos ocho elementos.
+    for codigo in range(1, 9):
+        tabla.insertar(codigo, f"Cliente {codigo}")
+
+    assert tabla._tamano == 8
+    assert tabla._capacidad == 11
+
+    print("Capacidad inicial:", tabla._capacidad)
+    print("Factor de carga:", tabla.factor_carga())
+
+    # El noveno elemento activa el redimensionamiento.
+    tabla.insertar(9, "Cliente 9")
+
+    assert tabla._capacidad == 23
+    assert tabla._tamano == 9
+
+    print("Nueva capacidad:", tabla._capacidad)
+
+    # Completamos los doce elementos.
+    for codigo in range(10, 13):
+        tabla.insertar(codigo, f"Cliente {codigo}")
+
+    assert tabla._tamano == 12
+
+    # Verificamos que ningún dato se haya perdido.
+    for codigo in range(1, 13):
+        assert tabla.buscar(codigo) == f"Cliente {codigo}"
+
+    assert tabla.factor_carga() <= 0.75
+
+    print("Elementos almacenados:", tabla._tamano)
+    print("Factor de carga final:", tabla.factor_carga())
+
+    print("Todas las pruebas de redimensionamiento pasaron.")
+
+
+def probar_multiples_redimensionamientos() -> None:
+    """Comprueba varios redimensionamientos consecutivos."""
+
+    tabla = TablaHash[int]()
+
+    for codigo in range(1, 101):
+        tabla.insertar(codigo, codigo * 10)
+
+    assert tabla._tamano == 100
+    assert tabla._capacidad == 197
+
+    for codigo in range(1, 101):
+        assert tabla.buscar(codigo) == codigo * 10
+
+    assert tabla.factor_carga() <= 0.75
+
+    print("Capacidad final:", tabla._capacidad)
+    print("Elementos almacenados:", tabla._tamano)
+    print("Prueba de múltiples redimensionamientos correcta.")
+
+
 if __name__ == "__main__":
     probar_lista_enlazada()
     probar_cliente()
@@ -261,3 +466,9 @@ if __name__ == "__main__":
     probar_operacion()
     probar_recursion()
     probar_pila()
+    probar_tabla_hash()
+    probar_eliminar_hash()
+    probar_factor_carga()
+    probar_primos()
+    probar_redimensionamiento()
+    probar_multiples_redimensionamientos()

@@ -44,6 +44,11 @@ Actualmente se han implementado:
     │   ├── __init__.py
     │   ├── nodo.py
     │   └── lista_enlazada.py
+    │   └── pila.py
+    │   └── cola.py
+    │   └── cola_prioridad.py
+    │   └── tabla_hash.py
+    │   └── arbol_bst.py
     ├── modelo/
     │   ├── __init__.py
     │   ├── cliente.py
@@ -51,6 +56,8 @@ Actualmente se han implementado:
     │   └── operacion.py
     ├── servicios/
     │   └── __init__.py
+    |   └── directorio_clientes.py
+    |   └── gestor_pedidos.py
     ├── util/
     │   ├── __init__.py
     │   └── recursion.py
@@ -59,6 +66,7 @@ Actualmente se han implementado:
     ├── main.py
     ├── pruebas.py
     └── README.md
+    └── experimento_hash.py
 
 # Instrucciones de ejecución
 
@@ -110,5 +118,15 @@ python pruebas.py
 El archivo `ANALISIS.md` contiene la documentación
 de las complejidades algorítmicas y las funciones
 recursivas implementadas.
+
+## Experimento de rendimiento 
+
+Para comparar el rendimiento de búsqueda entre la lista enlazada y la tabla hash, ejecutar desde la carpeta principal del proyecto:
+
+python experimento_hash.py
+
+El experimento genera 10.000 clientes aleatorios y realiza 1.000 búsquedas en ambas estructuras, utilizando los mismos códigos para garantizar una comparación equivalente.
+
+Los resultados y su respectivo análisis se encuentran documentados en el archivo ANALISIS.md.
 
 

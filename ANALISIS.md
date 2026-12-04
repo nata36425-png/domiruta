@@ -41,4 +41,44 @@ Python genera una excepción llamada "RecursionError" e interrumpe la ejecución
 Si un cliente tiene un historial con una cantidad muy grande de pedidos, las funciones recursivas que se llaman podrian superar el limite de profundidad permitido por Python.
 
 
+# Experimento de rendimiento Lista enlazada vs Tabla hash
+
+*** Objetivo ***
+
+Con este experimento buscamos comoarar el rendimiento de la busqueda de muchos clientes mediante una lista enlazada simple y una tabla hash con encadenamiento, identificando las diferencias en sus tiempos de ejecución.
+
+*** Metodologia ***
+
+Para realizar el expermiento se implemento el archivo de experiemnto_hash.py, en dónde se generaron 10000 clientes con codigo saleatorios y estos fueron almacenadois tanto en la lista como en la tabla hash.
+
+Los tiempos de ejecución se midieron utilizando la función time.perf_counter() de Python. La generación de clientes, su almacenamiento y la selección de los códigos se realizaron antes de iniciar la medición, con el propósito de evaluar únicamente el rendimiento de las búsquedas.
+
+# Resultados 
+
+Característica        |    Lista enlazada   |     Tabla hash   |
+ 
+Cantidad de clientes  |        10.000       |      10.000      |     
+
+Cantidad de búsquedas |        1.000        |      1.000       |
+
+Tiempo total (s)      |       0.182693      |     0.000591     |
+
+Tiempo promedio 
+por búsqueda (s)      |  0.000182693        |     0.000000591  |
+
+Complejidad temporal 
+esperada              |         O(n)        |          O(1)    |
+
+Complejidad temporal
+ en el peor caso      |         O(n)        |          O(n)    |
+
+*** Analñisis de los resultados ***
+
+Los resultados obtenidos muestran que la tabla hash presentó un mejor rendimiento en la búsqueda de clientes. Mientras que la lista enlazada necesitó 0.182693 segundos para realizar las 1.000 búsquedas, la tabla hash necesitó únicamente 0.000591 segundos.
+En esta ejecución, la tabla hash presentó un factor de aceleración de aproximadamente 309.13 y una reducción del tiempo de búsqueda del 99.68 %.
+
+Esta diferencia se debe a que la lista enlazada realiza un recorrido secuencial de sus nodos hasta encontrar el cliente solicitado. Por otro lado, la tabla hash utiliza una función módulo para calcular directamente la posición donde puede encontrarse el cliente, reduciendo la cantidad de comparaciones necesarias.
+
+
+
 
