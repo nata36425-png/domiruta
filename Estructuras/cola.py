@@ -3,10 +3,12 @@ from estructuras.nodo import Nodo
 
 T = TypeVar("T")
 
+
 class Cola(Generic[T]):
     """Cola FIFO implementada con nodos enlazados."""
 
     def __init__(self) -> None:
+        """Inicializamos la cola vacia"""
         # O(1)
         self._frente: Optional[Nodo[T]] = None
         self._fin: Optional[Nodo[T]] = None

@@ -10,6 +10,8 @@ from util.recursion import (
 )
 from estructuras.pila import Pila
 from estructuras.tabla_hash import TablaHash
+from estructuras.cola import Cola
+from estructuras.cola_prioridad import ColaPrioridad
 
 
 def probar_lista_enlazada():
@@ -459,6 +461,114 @@ def probar_multiples_redimensionamientos() -> None:
     print("Prueba de múltiples redimensionamientos correcta.")
 
 
+def probar_cola() -> None:
+    """Comprueba el funcionamiento FIFO de la cola."""
+
+    cola = Cola[int]()
+
+    # Comprobamos que inicialmente esté vacía.
+    assert cola.esta_vacia() is True
+    assert len(cola) == 0
+
+    # Insertamos tres elementos.
+    cola.encolar(10)
+    cola.encolar(20)
+    cola.encolar(30)
+
+    assert len(cola) == 3
+    assert cola.esta_vacia() is False
+
+    print("Cola inicial:", cola)
+
+    # Consultamos el frente sin eliminarlo.
+    assert cola.frente() == 10
+    assert len(cola) == 3
+
+    # Comprobamos el principio FIFO.
+    assert cola.desencolar() == 10
+    assert cola.desencolar() == 20
+    assert cola.desencolar() == 30
+
+    # Verificamos que vuelva a estar vacía.
+    assert cola.esta_vacia() is True
+    assert len(cola) == 0
+    assert cola._frente is None
+    assert cola._fin is None
+
+    # Desencolar una cola vacía.
+    try:
+        cola.desencolar()
+    except IndexError:
+        print("IndexError en desencolar controlado.")
+    else:
+        raise AssertionError("Se esperaba un IndexError.")
+
+    # Consultar el frente de una cola vacía.
+    try:
+        cola.frente()
+    except IndexError:
+        print("IndexError en frente controlado.")
+    else:
+        raise AssertionError("Se esperaba un IndexError.")
+
+    # Comprobamos que podamos reutilizarla.
+    cola.encolar(40)
+
+    assert cola.frente() == 40
+    assert len(cola) == 1
+
+    print("Todas las pruebas de Cola pasaron.")
+
+
+def probar_cola_prioridad() -> None:
+    """Comprueba la prioridad y el orden FIFO."""
+
+    cola = ColaPrioridad[str]()
+
+    assert cola.esta_vacia() is True
+    assert len(cola) == 0
+
+    # Insertamos pedidos normales y urgentes.
+    cola.encolar("A", False)
+    cola.encolar("B", True)
+    cola.encolar("C", False)
+    cola.encolar("D", True)
+
+    assert len(cola) == 4
+
+    print("Cola de prioridad inicial:")
+    print(cola)
+
+    # Los urgentes deben salir primero.
+    assert cola.desencolar() == "B"
+    assert cola.desencolar() == "D"
+
+    # Después salen los normales.
+    assert cola.desencolar() == "A"
+    assert cola.desencolar() == "C"
+
+    assert cola.esta_vacia() is True
+    assert len(cola) == 0
+
+    # Desencolar cuando está vacía.
+    try:
+        cola.desencolar()
+    except IndexError:
+        print("IndexError en cola de prioridad controlado.")
+    else:
+        raise AssertionError("Se esperaba un IndexError.")
+
+    # Comprobamos que podamos reutilizarla.
+    cola.encolar("E", False)
+    cola.encolar("F", True)
+
+    assert cola.desencolar() == "F"
+    assert cola.desencolar() == "E"
+    assert cola.esta_vacia() is True
+
+    print("Todas las pruebas de ColaPrioridad pasaron.")
+
+
 if __name__ == "__main__":
     probar_lista_enlazada()
     probar_cliente()
@@ -472,3 +582,5 @@ if __name__ == "__main__":
     probar_primos()
     probar_redimensionamiento()
     probar_multiples_redimensionamientos()
+    probar_cola()
+    probar_cola_prioridad()

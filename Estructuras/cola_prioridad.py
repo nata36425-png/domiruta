@@ -3,13 +3,14 @@ from estructuras.cola import Cola
 
 T = TypeVar("T")
 
+
 class ColaPrioridad(Generic[T]):
     """Cola de prioridad con dos colas internas: urgentes y normales."""
 
     def __init__(self) -> None:
         # O(1)
-        self._urgentes: Cola = Cola()
-        self._normales: Cola = Cola()
+        self._urgentes: Cola[T] = Cola()
+        self._normales: Cola[T] = Cola()
 
     def encolar(self, dato: T, urgente: bool) -> None:
         """Agrega un dato a la cola urgente o normal según su prioridad."""
