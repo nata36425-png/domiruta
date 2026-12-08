@@ -12,6 +12,7 @@ from estructuras.pila import Pila
 from estructuras.tabla_hash import TablaHash
 from estructuras.cola import Cola
 from estructuras.cola_prioridad import ColaPrioridad
+from servicios.directorio_clientes import DirectorioClientes
 
 
 def probar_lista_enlazada():
@@ -569,6 +570,47 @@ def probar_cola_prioridad() -> None:
     print("Todas las pruebas de ColaPrioridad pasaron.")
 
 
+def probar_directorio_clientes() -> None:
+    """Comprueba el funcionamiento del directorio de clientes."""
+
+    directorio = DirectorioClientes()
+
+    # Comprobamos que inicialmente esté vacío.
+    assert directorio.cantidad_clientes() == 0
+    assert directorio.buscar_cliente(101) is None
+
+    cliente1 = Cliente(101, "Laura", "3001234567", "Chipre")
+    cliente2 = Cliente(112, "Daniel", "3011234567", "Palermo")
+    cliente3 = Cliente(101, "Ana", "3021234567", "Centro")
+    cliente4 = Cliente(-1, "Carlos", "3031234567", "Centro")
+
+    # Registro de clientes válidos.
+    assert directorio.registrar_cliente(cliente1) is True
+    assert directorio.registrar_cliente(cliente2) is True
+    assert directorio.cantidad_clientes() == 2
+
+    # Registro de un cliente duplicado.
+    assert directorio.registrar_cliente(cliente3) is False
+    assert directorio.cantidad_clientes() == 2
+
+    # Registro con código inválido.
+    assert directorio.registrar_cliente(cliente4) is False
+    assert directorio.cantidad_clientes() == 2
+
+    # Búsqueda de clientes existentes.
+    assert directorio.buscar_cliente(101) is cliente1
+    assert directorio.buscar_cliente(112) is cliente2
+
+    # Búsqueda de un cliente inexistente.
+    assert directorio.buscar_cliente(999) is None
+
+    # Comprobamos que el cliente original no se sobrescribió.
+    assert directorio.buscar_cliente(101).nombre == "Laura"
+
+    print("Clientes registrados:", directorio.cantidad_clientes())
+    print("Todas las pruebas de DirectorioClientes pasaron.")
+
+
 if __name__ == "__main__":
     probar_lista_enlazada()
     probar_cliente()
@@ -584,3 +626,4 @@ if __name__ == "__main__":
     probar_multiples_redimensionamientos()
     probar_cola()
     probar_cola_prioridad()
+    probar_directorio_clientes()

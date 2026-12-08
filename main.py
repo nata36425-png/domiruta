@@ -1,26 +1,22 @@
 from typing import Optional
 
-from estructuras.lista_enlazada import ListaEnlazada
+
 from modelo.cliente import Cliente
 from modelo.pedido import Pedido
 from util.recursion import sumar_valores, contar_urgentes
+from servicios.directorio_clientes import DirectorioClientes
 
 
-def buscar_cliente(clientes: ListaEnlazada[Cliente], codigo: int) -> Optional[Cliente]:
+def buscar_cliente(directorio: DirectorioClientes, codigo: int) -> Optional[Cliente]:
     """Devuelve el cliente que tiene ese codigo o None si no existe el cliente buscado"""
-    # O(n): Ya que en el peor de los casos recorre todos los clientes
-    actual = clientes._cabeza
-    while actual is not None:
-        if actual._dato.codigo == codigo:
-            return actual._dato
+    # O(1): Ya que busca directamente la psoción del codigo
 
-        actual = actual._siguiente
-    return None
+    return directorio.buscar_cliente(codigo)
 
 
-def registrar_cliente(clientes: ListaEnlazada[Cliente]) -> None:
+def registrar_cliente(directorio: DirectorioClientes) -> None:
     """Pide los datos del cliente nuevo para agragarlo"""
-    # O(n): Busca en todos los clientes para evitar codigos repetidos
+    # O(1): esperado con la tabla hash
     try:
         codigo = int(input("Codigo: "))
     except ValueError:
@@ -31,7 +27,7 @@ def registrar_cliente(clientes: ListaEnlazada[Cliente]) -> None:
         print("El código debe ser mayor que cero")
         return
 
-    if buscar_cliente(clientes, codigo) is not None:
+    if buscar_cliente(directorio, codigo) is not None:
         print("Ya existe este cliente")
         return
 
@@ -43,13 +39,17 @@ def registrar_cliente(clientes: ListaEnlazada[Cliente]) -> None:
         print("Datos incompletos, ingreselos")
         return
 
-    clientes.insertar_final(Cliente(codigo, nombre, telefono, barrio))
-    print(f"Cliente {nombre} registrado con codigo {codigo}.")
+    cliente = Cliente(codigo, nombre, telefono, barrio)
+
+    if directorio.registrar_cliente(cliente):
+        print(f"Cliente {nombre} registrado con codigo {codigo}")
+    else:
+        print("No se púdo registrar el cliente")
 
 
-def crear_pedido(clientes: ListaEnlazada[Cliente], siguiente_id: int) -> int:
+def crear_pedido(directorio: DirectorioClientes, siguiente_id: int) -> int:
     """Crea un pedido y lo agrega al historial del cliente"""
-    # O (n): Busca al cliente en la lista
+    # O (1): Esperado al ingresar el codigo
 
     try:
         codigo = int(input("Código del cliente: "))
@@ -57,11 +57,12 @@ def crear_pedido(clientes: ListaEnlazada[Cliente], siguiente_id: int) -> int:
         print("Código invalido.")
         return siguiente_id
 
-    cliente = buscar_cliente(clientes, codigo)
+    cliente = buscar_cliente(directorio, codigo)
 
     if cliente is None:
         print("El cliente no existe")
         return siguiente_id
+
     descripcion = input("Descripcion del pedido: ").strip()
     barrio_destino = input("Barrio de destino: ").strip()
 
@@ -70,9 +71,11 @@ def crear_pedido(clientes: ListaEnlazada[Cliente], siguiente_id: int) -> int:
         return siguiente_id
     try:
         valor = float(input("Valor del pedido: "))
+
     except ValueError:
         print("Valor invalido")
         return siguiente_id
+
     if not 0 < valor < float("inf"):
         print("El valor debe ser psoitivo y finito")
         return siguiente_id
@@ -95,7 +98,7 @@ def crear_pedido(clientes: ListaEnlazada[Cliente], siguiente_id: int) -> int:
     return siguiente_id + 1
 
 
-def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
+def mostrar_historial(directorio: DirectorioClientes) -> None:
     """Muestra todos los pedidos registrados de un cliente"""
     # O(n): Busca el cliente y recorre todo el historial
 
@@ -105,7 +108,7 @@ def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
         print("Codigo invalido.")
         return
 
-    cliente = buscar_cliente(clientes, codigo)
+    cliente = buscar_cliente(directorio, codigo)
 
     if cliente is None:
         print("El cliente no existe")
@@ -124,7 +127,7 @@ def mostrar_historial(clientes: ListaEnlazada[Cliente]) -> None:
         actual = actual._siguiente
 
 
-def mostrar_total(clientes: ListaEnlazada[Cliente]) -> None:
+def mostrar_total(directorio: DirectorioClientes) -> None:
     """Muestra el valor total de los pedidos de un cliente"""
     # O(n) ya que debe buscar el cliente y sus pedidos
 
@@ -133,7 +136,7 @@ def mostrar_total(clientes: ListaEnlazada[Cliente]) -> None:
     except ValueError:
         print("Código invalido")
         return
-    cliente = buscar_cliente(clientes, codigo)
+    cliente = buscar_cliente(directorio, codigo)
 
     if cliente is None:
         print("El cliente no existe")
@@ -143,7 +146,7 @@ def mostrar_total(clientes: ListaEnlazada[Cliente]) -> None:
     print(f"El total de pedidos de {cliente.nombre}: ${total:.2f}")
 
 
-def mostrar_urgentes(clientes: ListaEnlazada[Cliente]) -> None:
+def mostrar_urgentes(directorio: DirectorioClientes) -> None:
     """Muestra la cantidad urgente de pedidos que tiene un cliente"""
     # O(n) Busca al cliente y sus pedidos urgentes
 
@@ -153,7 +156,7 @@ def mostrar_urgentes(clientes: ListaEnlazada[Cliente]) -> None:
         print("Código invalido")
         return
 
-    cliente = buscar_cliente(clientes, codigo)
+    cliente = buscar_cliente(directorio, codigo)
 
     if cliente is None:
         print("El cliente no existe")
@@ -162,6 +165,26 @@ def mostrar_urgentes(clientes: ListaEnlazada[Cliente]) -> None:
     cantidad = contar_urgentes(cliente.historial._cabeza)
 
     print(f"Estos son los pedidios urgentes de {cliente.nombre}: {cantidad} ")
+
+
+def consultar_cliente(directorio: DirectorioClientes) -> None:
+    """Solicita un código y muestra la información del cliente."""
+    # O(1) esperado y O(n) en el peor caso.
+
+    try:
+        codigo = int(input("Ingrese el código del cliente: "))
+    except ValueError:
+        print("Código invalido")
+        return
+
+    cliente = buscar_cliente(directorio, codigo)
+
+    if cliente is None:
+        print("El cliente no existe")
+        return
+
+    print("\n=== Información del cliente ===")
+    print(cliente)
 
 
 def mostrar_menu() -> int:
@@ -173,7 +196,8 @@ def mostrar_menu() -> int:
     print("3. ver historial")
     print("4. Ver total")
     print("5. Mostrar pedidos urgentes")
-    print("6. Salir")
+    print("6. Buscar cliente")
+    print("7. Salir")
 
     try:
         return int(input("Elija una opción: "))
@@ -184,28 +208,31 @@ def mostrar_menu() -> int:
 def main() -> None:
     """Muestra el menu en un ciclo y atiende cada opcion hasta que se elige salir."""
     # O(n): Ya que recorre todas los metodos definidos
-    clientes = ListaEnlazada[Cliente]()
+    directorio = DirectorioClientes()
     siguiente_id = 1
 
     while True:
         opcion = mostrar_menu()
 
         if opcion == 1:
-            registrar_cliente(clientes)
+            registrar_cliente(directorio)
 
         elif opcion == 2:
-            siguiente_id = crear_pedido(clientes, siguiente_id)
+            siguiente_id = crear_pedido(directorio, siguiente_id)
 
         elif opcion == 3:
-            mostrar_historial(clientes)
+            mostrar_historial(directorio)
 
         elif opcion == 4:
-            mostrar_total(clientes)
+            mostrar_total(directorio)
 
         elif opcion == 5:
-            mostrar_urgentes(clientes)
+            mostrar_urgentes(directorio)
 
         elif opcion == 6:
+            consultar_cliente(directorio)
+
+        elif opcion == 7:
             break
 
         else:

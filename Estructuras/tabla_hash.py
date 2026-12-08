@@ -58,7 +58,7 @@ class TablaHash(Generic[T]):
         lista.insertar_final(entrada)
 
         self._tamano += 1
-        
+
         if self.factor_carga() > 0.75:
             self._redimensionar()
 
@@ -135,26 +135,29 @@ class TablaHash(Generic[T]):
             numero += 1
 
         return numero
-    
+
     def _redimensionar(self) -> None:
         """Amplia la capacidad y reubica las entradas de la tabla"""
         # O(n) Ya que debe ordenar de nuevo cada elemento
-        
+
         tabla_anterior = self._tabla
-        
+
         self._capacidad = self._siguiente_primo(self._capacidad * 2)
-        
+
         self._tabla = [None] * self._capacidad
         self._tamano = 0
-        
+
         for lista in tabla_anterior:
             if lista is not None:
                 actual = lista._cabeza
-                
+
                 while actual is not None:
                     self.insertar(actual._dato.clave, actual._dato.valor)
-                    
+
                     actual = actual._siguiente
-    
-    
-                
+
+    def __len__(self) -> int:
+        """Retorna la cantidad de elementos almacenados"""
+        # O(1) retorna directamente el tamaño sin recorridos
+
+        return self._tamano
