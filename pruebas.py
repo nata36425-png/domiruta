@@ -609,7 +609,7 @@ def probar_directorio_clientes() -> None:
 
     print("Clientes registrados:", directorio.cantidad_clientes())
     print("Todas las pruebas de DirectorioClientes pasaron.")
-
+ 
 
 if __name__ == "__main__":
     probar_lista_enlazada()
