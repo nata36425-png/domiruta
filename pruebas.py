@@ -13,6 +13,7 @@ from estructuras.tabla_hash import TablaHash
 from estructuras.cola import Cola
 from estructuras.cola_prioridad import ColaPrioridad
 from servicios.directorio_clientes import DirectorioClientes
+from servicios.gestor_pedidos import GestorPedidos
 
 
 def probar_lista_enlazada():
@@ -609,8 +610,286 @@ def probar_directorio_clientes() -> None:
 
     print("Clientes registrados:", directorio.cantidad_clientes())
     print("Todas las pruebas de DirectorioClientes pasaron.")
- 
 
+
+def prueba_crear_pedido():
+    """Comprueba la creación de pedidos."""
+
+    gestor = GestorPedidos()
+
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    pedido = gestor.crear_pedido(cliente, "Pizza", 25000, "Palermo", True)
+
+    assert pedido.id == 1
+    assert pedido.codigo_cliente == 101
+    assert pedido.estado == EstadoPedido.EN_ESPERA
+    assert pedido.urgente is True
+
+    assert len(cliente.historial) == 1
+    assert len(gestor._cola) == 1
+    assert len(gestor._operaciones) == 1
+
+    assert cliente.historial.obtener(0) is pedido
+
+    print("Prueba crear pedido: correcta")
+
+
+def prueba_ver_cola():
+    """Comprueba la consulta de pedidos pendientes."""
+
+    gestor = GestorPedidos()
+
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    assert gestor.ver_cola() == "No hay pedidos en espera."
+    print(repr(gestor.ver_cola()))
+
+    pedido1 = gestor.crear_pedido(cliente, "Pizza", 25000, "Palermo", False)
+
+    pedido2 = gestor.crear_pedido(cliente, "Pasta", 18000, "Centro", True)
+
+    resultado = gestor.ver_cola()
+
+    assert isinstance(resultado, str)
+    assert str(pedido1) in resultado
+    assert str(pedido2) in resultado
+
+    assert len(gestor._cola) == 2
+    assert len(gestor._operaciones) == 2
+
+    assert pedido1.estado == EstadoPedido.EN_ESPERA
+    assert pedido2.estado == EstadoPedido.EN_ESPERA
+
+    print("Prueba ver cola: correcta")
+
+
+def prueba_retirar_pedido():
+    """Comprueba que se pueda retirar un pedido conservando el orden."""
+
+    gestor = GestorPedidos()
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    p1 = gestor.crear_pedido(cliente, "Pizza", 25000, "Centro", False)
+    p2 = gestor.crear_pedido(cliente, "Pasta", 18000, "Centro", False)
+    p3 = gestor.crear_pedido(cliente, "Arepa", 12000, "Centro", False)
+    p4 = gestor.crear_pedido(cliente, "Pollo", 22000, "Centro", False)
+
+    assert gestor.retirar_pedido(p3.id) is p3
+    assert len(gestor._cola) == 3
+
+    assert gestor.retirar_pedido(999) is None
+
+    assert gestor._cola.desencolar() is p1
+    assert gestor._cola.desencolar() is p2
+    assert gestor._cola.desencolar() is p4
+
+    assert gestor._cola.esta_vacia()
+
+    print("Prueba retirar pedido: correcta")
+
+
+def prueba_posicion_original():
+    """Comprueba que se conserve la posición del pedido."""
+
+    gestor = GestorPedidos()
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    p1 = gestor.crear_pedido(cliente, "Pizza", 25000, "Centro", False)
+    p2 = gestor.crear_pedido(cliente, "Pasta", 18000, "Centro", False)
+    p3 = gestor.crear_pedido(cliente, "Arepa", 12000, "Centro", False)
+    p4 = gestor.crear_pedido(cliente, "Pollo", 22000, "Centro", False)
+
+    operacion = Operacion("CANCELAR", p3, p3.estado)
+
+    resultado = gestor.retirar_pedido(p3.id, operacion)
+
+    assert resultado is p3
+    assert operacion.posicion_anterior == 2
+    assert len(gestor._cola) == 3
+
+    assert gestor._cola.desencolar() is p1
+    assert gestor._cola.desencolar() is p2
+    assert gestor._cola.desencolar() is p4
+
+    print("Prueba posición original: correcta")
+
+
+def prueba_reinsertar_pedido():
+    """Comprueba que un pedido recupere su posición original."""
+
+    gestor = GestorPedidos()
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    p1 = gestor.crear_pedido(cliente, "Pizza", 25000, "Centro", False)
+    p2 = gestor.crear_pedido(cliente, "Pasta", 18000, "Centro", False)
+    p3 = gestor.crear_pedido(cliente, "Arepa", 12000, "Centro", False)
+    p4 = gestor.crear_pedido(cliente, "Pollo", 22000, "Centro", False)
+
+    operacion = Operacion("CANCELAR", p3, p3.estado)
+
+    gestor.retirar_pedido(p3.id, operacion)
+
+    assert len(gestor._cola) == 3
+    assert operacion.posicion_anterior == 2
+
+    gestor.reinsertar_pedido(p3, operacion.posicion_anterior)
+
+    assert len(gestor._cola) == 4
+
+    assert gestor._cola.desencolar() is p1
+    assert gestor._cola.desencolar() is p2
+    assert gestor._cola.desencolar() is p3
+    assert gestor._cola.desencolar() is p4
+
+    assert gestor._cola.esta_vacia()
+
+    print("Prueba reinsertar pedido: correcta")
+
+
+def prueba_cancelar_pedido():
+    """Comprueba la cancelación de un pedido."""
+
+    gestor = GestorPedidos()
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    p1 = gestor.crear_pedido(cliente, "Pizza", 25000, "Centro", False)
+
+    p2 = gestor.crear_pedido(cliente, "Pasta", 18000, "Centro", False)
+
+    p3 = gestor.crear_pedido(cliente, "Arepa", 12000, "Centro", False)
+
+    # Cancelar el segundo pedido.
+    assert gestor.cancelar_pedido(p2.id) is True
+
+    # Verificar el estado.
+    assert p2.estado == EstadoPedido.CANCELADO
+
+    # Verificar la cantidad de pedidos pendientes.
+    assert len(gestor._cola) == 2
+
+    # El pedido permanece en el historial.
+    assert len(cliente.historial) == 3
+    assert cliente.historial.obtener(1) is p2
+
+    # Verificar la operación almacenada.
+    operacion = gestor._operaciones.cima()
+
+    assert operacion.tipo == "CANCELAR"
+    assert operacion.dato_afectado is p2
+    assert operacion.estado_anterior == EstadoPedido.EN_ESPERA
+    assert operacion.posicion_anterior == 1
+
+    # Intentar cancelar un pedido inexistente.
+    assert gestor.cancelar_pedido(999) is False
+
+    # Intentar cancelar nuevamente el mismo pedido.
+    assert gestor.cancelar_pedido(p2.id) is False
+
+    # Las cancelaciones fallidas no generan operaciones.
+    assert len(gestor._operaciones) == 4
+
+    # Verificar que se conserva el orden.
+    assert gestor._cola.desencolar() is p1
+    assert gestor._cola.desencolar() is p3
+
+    assert gestor._cola.esta_vacia()
+
+    print("Prueba cancelar pedido: correcta")
+
+def prueba_deshacer_creacion():
+    """Comprueba que se pueda deshacer la creación de un pedido."""
+
+    gestor = GestorPedidos()
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    assert gestor.deshacer() is False
+
+    pedido = gestor.crear_pedido(
+        cliente, "Pizza", 25000, "Centro", False
+    )
+
+    assert gestor.deshacer() is True
+
+    assert gestor._cola.esta_vacia()
+    assert cliente.historial.esta_vacia()
+    assert gestor._operaciones.esta_vacia()
+
+    assert gestor.deshacer() is False
+
+    print("Prueba deshacer creación: correcta")
+
+def prueba_deshacer_asignacion():
+    """Comprueba que un pedido asignado recupere su posición."""
+
+    gestor = GestorPedidos()
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    p1 = gestor.crear_pedido(
+        cliente, "Pizza", 25000, "Centro", False
+    )
+
+    p2 = gestor.crear_pedido(
+        cliente, "Pasta", 18000, "Centro", True
+    )
+
+    p3 = gestor.crear_pedido(
+        cliente, "Arepa", 12000, "Centro", True
+    )
+
+    assert gestor.asignar_siguiente() is p2
+    assert p2.estado == EstadoPedido.ASIGNADO
+
+    assert gestor.deshacer() is True
+
+    assert p2.estado == EstadoPedido.EN_ESPERA
+    assert len(gestor._cola) == 3
+    assert len(cliente.historial) == 3
+    assert len(gestor._operaciones) == 3
+
+    # Verificar prioridad y posición original.
+    assert gestor.asignar_siguiente() is p2
+    assert gestor.asignar_siguiente() is p3
+    assert gestor.asignar_siguiente() is p1
+
+    print("Prueba deshacer asignación: correcta")
+
+def prueba_deshacer_cancelacion():
+    """Comprueba que un pedido cancelado recupere su posición."""
+
+    gestor = GestorPedidos()
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    p1 = gestor.crear_pedido(
+        cliente, "Pizza", 25000, "Centro", False
+    )
+
+    p2 = gestor.crear_pedido(
+        cliente, "Pasta", 18000, "Centro", False
+    )
+
+    p3 = gestor.crear_pedido(
+        cliente, "Arepa", 12000, "Centro", False
+    )
+
+    assert gestor.cancelar_pedido(p2.id) is True
+    assert p2.estado == EstadoPedido.CANCELADO
+    assert len(gestor._cola) == 2
+
+    assert gestor.deshacer() is True
+
+    assert p2.estado == EstadoPedido.EN_ESPERA
+    assert len(gestor._cola) == 3
+    assert len(cliente.historial) == 3
+    assert len(gestor._operaciones) == 3
+
+    # Verificar que se recuperó el orden original.
+    assert gestor.asignar_siguiente() is p1
+    assert gestor.asignar_siguiente() is p2
+    assert gestor.asignar_siguiente() is p3
+
+    print("Prueba deshacer cancelación: correcta")
+     
 if __name__ == "__main__":
     probar_lista_enlazada()
     probar_cliente()
@@ -627,3 +906,12 @@ if __name__ == "__main__":
     probar_cola()
     probar_cola_prioridad()
     probar_directorio_clientes()
+    prueba_crear_pedido()
+    prueba_ver_cola()
+    prueba_retirar_pedido()
+    prueba_posicion_original()
+    prueba_reinsertar_pedido()
+    prueba_cancelar_pedido()
+    prueba_deshacer_creacion()
+    prueba_deshacer_asignacion()
+    prueba_deshacer_cancelacion()

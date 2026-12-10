@@ -1,155 +1,183 @@
-from estructuras.lista_enlazada import ListaEnlazada
+from typing import Optional
+from estructuras.cola_prioridad import ColaPrioridad
+from estructuras.pila import Pila
 from modelo.cliente import Cliente
-from servicios.gestor_pedidos import GestorPedidos
+from modelo.pedido import Pedido, EstadoPedido
+from modelo.operacion import Operacion
 
 
-# Almacén temporal de clientes (luego será tabla hash)
-clientes: ListaEnlazada = ListaEnlazada()
-gestor: GestorPedidos = GestorPedidos()
+class GestorPedidos:
+    """Gestiona los pedidos y las operaciones que hay en el sistema"""
 
+    def __init__(self) -> None:
+        """Inicializamos la estructura"""
+        # O(1) Solo se crean las estructuras vacias
 
-def buscar_cliente(codigo: int) -> Cliente:
-    """Busca un cliente por código. Retorna None si no existe."""
-    # O(n): recorre nodo por nodo hasta encontrarlo
-    actual = clientes._cabeza
-    while actual is not None:
-        if actual._dato.codigo == codigo:
-            return actual._dato
-        actual = actual._siguiente
-    return None
+        self._cola: ColaPrioridad[Pedido] = ColaPrioridad()
+        self._operaciones: Pila[Operacion] = Pila()
+        self._siguiente_id: int = 1
 
+    def crear_pedido(
+        self,
+        cliente: Cliente,
+        descripcion: str,
+        valor: float,
+        barrio_destino: str,
+        urgente: bool,
+    ) -> Pedido:
+        """Crea un pedido y lo registra en el sistema"""
+        # O(1): insrta en el historial, la cola y la pila
 
-def pedir_entero(mensaje: str) -> int:
-    """Pide un número entero y vuelve a preguntar si el usuario escribe otra cosa."""
-    # O(1)
-    while True:
-        try:
-            return int(input(mensaje))
-        except ValueError:
-            print("Debes escribir un número entero.")
+        pedido = Pedido(
+            self._siguiente_id,
+            cliente.codigo,
+            descripcion,
+            valor,
+            barrio_destino,
+            urgente,
+        )
 
+        cliente.historial.insertar_final(pedido)
+        self._cola.encolar(pedido, urgente)
 
-def pedir_decimal(mensaje: str) -> float:
-    """Pide un número decimal y vuelve a preguntar si el usuario escribe otra cosa."""
-    # O(1)
-    while True:
-        try:
-            return float(input(mensaje))
-        except ValueError:
-            print("Debes escribir un número.")
+        operacion = Operacion("CREAR", pedido, cliente=cliente)
+        self._operaciones.apilar(operacion)
 
+        self._siguiente_id += 1
 
-def registrar_cliente() -> None:
-    """Pide los datos por consola y agrega el cliente a la lista."""
-    print("\n--- Registrar cliente ---")
-    codigo = pedir_entero("Código: ")
-    if buscar_cliente(codigo) is not None:
-        print("Ya existe un cliente con ese código.")
-        return
-    nombre = input("Nombre: ")
-    telefono = input("Teléfono: ")
-    barrio = input("Barrio: ")
-    clientes.insertar_final(Cliente(codigo, nombre, telefono, barrio))
-    print(f"Cliente {nombre} registrado.")
+        return pedido
 
+    def asignar_siguiente(self) -> Optional[Pedido]:
+        """Asigna el siguiente pedido segun su prioridad"""
+        # O(1) ya que desencola un pedido y apila la operacion correspondiente
 
-def crear_pedido() -> None:
-    """Crea un pedido usando el gestor."""
-    print("\n--- Crear pedido ---")
-    codigo = pedir_entero("Código del cliente: ")
-    cliente = buscar_cliente(codigo)
-    if cliente is None:
-        print("Cliente no encontrado.")
-        return
-    descripcion = input("Descripción: ")
-    valor = pedir_decimal("Valor: ")
-    barrio_destino = input("Barrio destino: ")
-    urgente = input("¿Es urgente? (s/n): ").lower() == "s"
-    pedido = gestor.crear_pedido(cliente, descripcion, valor, barrio_destino, urgente)
-    print(f"Pedido #{pedido.id} creado para {cliente.nombre}.")
+        if self._cola.esta_vacia():
+            return None
 
+        pedido = self._cola.desencolar()
 
-def asignar_siguiente() -> None:
-    """Asigna el siguiente pedido de la cola de prioridad."""
-    print("\n--- Asignar siguiente pedido ---")
-    pedido = gestor.asignar_siguiente()
-    if pedido is None:
-        print("No hay pedidos en espera.")
-        return
-    print("Pedido asignado:")
-    print(pedido)
+        estado_anterior = pedido.estado
 
+        pedido.estado = EstadoPedido.ASIGNADO
 
-def ver_cola() -> None:
-    """Muestra los pedidos que están en espera."""
-    print("\n--- Cola de espera ---")
-    print(gestor.ver_cola())
+        operacion = Operacion("ASIGNAR", pedido, estado_anterior, posicion_anterior=0)
 
+        self._operaciones.apilar(operacion)
 
-def ver_historial() -> None:
-    """Muestra el historial de un cliente en orden normal y en reverso."""
-    print("\n--- Ver historial ---")
-    codigo = pedir_entero("Código del cliente: ")
-    cliente = buscar_cliente(codigo)
-    if cliente is None:
-        print("Cliente no encontrado.")
-        return
-    if cliente.historial.esta_vacia():
-        print("Este cliente no tiene pedidos.")
-        return
-    print("\nHistorial normal (más reciente primero):")
-    print(cliente.historial)
-    print("\nHistorial en reverso (más antiguo primero):")
-    cliente.historial.imprimir_reversa()
+        return pedido
 
+    def ver_cola(self) -> str:
+        """Retorna los pedido que estan en espera"""
+        # O(n) ya que concatena cadenas en la cola
 
-def ver_total() -> None:
-    """Muestra la suma total de los pedidos de un cliente."""
-    print("\n--- Ver total ---")
-    codigo = pedir_entero("Código del cliente: ")
-    cliente = buscar_cliente(codigo)
-    if cliente is None:
-        print("Cliente no encontrado.")
-        return
-    total = 0.0
-    actual = cliente.historial._cabeza
-    while actual is not None:
-        total += actual._dato.valor
-        actual = actual._siguiente
-    print(f"Total de pedidos de {cliente.nombre}: ${total:.2f}")
+        if self._cola.esta_vacia():
+            return "No hay pedidos en espera."
 
+        return str(self._cola)
 
-def main() -> None:
-    """Menú principal del sistema DomiRuta."""
-    while True:
-        print("\n========== DOMIRUTA ==========")
-        print("1. Registrar cliente")
-        print("2. Crear pedido")
-        print("3. Asignar siguiente pedido")
-        print("4. Ver cola de espera")
-        print("5. Ver historial de cliente")
-        print("6. Ver total de pedidos")
-        print("0. Salir")
-        opcion = input("Elige una opción: ")
+    def retirar_pedido(
+        self, id_pedido: int, operacion: Optional[Operacion] = None
+    ) -> Optional[Pedido]:
+        """Retira un pedido directamente sin afectar el orden"""
+        # O(n) Ya que debe recorrer los pedidos que hay pendientes
 
-        if opcion == "1":
-            registrar_cliente()
-        elif opcion == "2":
-            crear_pedido()
-        elif opcion == "3":
-            asignar_siguiente()
-        elif opcion == "4":
-            ver_cola()
-        elif opcion == "5":
-            ver_historial()
-        elif opcion == "6":
-            ver_total()
-        elif opcion == "0":
-            print("Hasta luego.")
-            break
+        encontrado = None
+
+        cola = self._cola._urgentes
+
+        for _ in range(2):
+            cantidad = len(cola)
+
+            for i in range(cantidad):
+                pedido = cola.desencolar()
+
+                if pedido.id == id_pedido and encontrado is None:
+                    encontrado = pedido
+
+                    if operacion is not None:
+                        operacion.posicion_anterior = i
+
+                else:
+                    cola.encolar(pedido)
+
+            cola = self._cola._normales
+
+        return encontrado
+    
+    def reinsertar_pedido( self, pedido: Pedido, posicion: int) -> None:
+        """Reinsertar un pedido en su posicion original"""
+        # O(n) recorre la cola para volver a reinsertarlo
+        
+        if pedido.urgente:
+            cola = self._cola._urgentes
         else:
-            print("Opción no válida, intenta de nuevo.")
-
-
-if __name__ == "__main__":
-    main()
+            cola = self._cola._normales
+        
+        cantidad = len(cola)
+        
+        for i in range(cantidad + 1):
+            
+            if i == posicion:
+                cola.encolar(pedido)
+            else:
+                actual = cola.desencolar()
+                cola.encolar(actual)
+                
+    def cancelar_pedido(self, id_pedido: int) -> bool:
+        """Cancela un pedido que se encuentra en espera"""
+        # O(n) Ya que debe buscar el pedido t lo retira d ela cola
+        
+        operacion = Operacion("CANCELAR", None)
+        
+        pedido = self.retirar_pedido(id_pedido, operacion)
+        
+        if pedido is None:
+            return False
+        
+        operacion.dato_afectado = pedido
+        operacion.estado_anterior = pedido.estado
+        
+        pedido.estado = EstadoPedido.CANCELADO
+        
+        self._operaciones.apilar(operacion)
+        
+        return True
+    
+    def deshacer(self) -> bool:
+        """Deshace la ultima operaciopn realizada"""
+        # O(n) ya que puede recorrer la cola y el historial
+        
+        if self._operaciones.esta_vacia():
+            return False
+        
+        operacion = self._operaciones.cima()
+        pedido = operacion.dato_afectado
+        
+        if operacion.tipo == "CREAR":
+            
+            cliente = operacion.cliente
+            
+            if cliente is None:
+                return False
+            
+            if self.retirar_pedido(pedido.id) is None:
+                return False
+            
+            cliente.historial.eliminar(pedido)
+        
+        elif operacion.tipo == "ASIGNAR" or operacion.tipo == "CANCELAR":
+            
+            posicion = operacion.posicion_anterior
+            
+            if posicion is None:
+                return False
+            
+            self.reinsertar_pedido(pedido, posicion)
+            
+            pedido.estado = operacion.estado_anterior
+        
+        else: return False
+        
+        self._operaciones.desapilar()
+        
+        return True
