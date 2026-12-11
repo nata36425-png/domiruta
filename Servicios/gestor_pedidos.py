@@ -103,81 +103,82 @@ class GestorPedidos:
             cola = self._cola._normales
 
         return encontrado
-    
-    def reinsertar_pedido( self, pedido: Pedido, posicion: int) -> None:
+
+    def reinsertar_pedido(self, pedido: Pedido, posicion: int) -> None:
         """Reinsertar un pedido en su posicion original"""
         # O(n) recorre la cola para volver a reinsertarlo
-        
+
         if pedido.urgente:
             cola = self._cola._urgentes
         else:
             cola = self._cola._normales
-        
+
         cantidad = len(cola)
-        
+
         for i in range(cantidad + 1):
-            
+
             if i == posicion:
                 cola.encolar(pedido)
             else:
                 actual = cola.desencolar()
                 cola.encolar(actual)
-                
+
     def cancelar_pedido(self, id_pedido: int) -> bool:
         """Cancela un pedido que se encuentra en espera"""
         # O(n) Ya que debe buscar el pedido t lo retira d ela cola
-        
+
         operacion = Operacion("CANCELAR", None)
-        
+
         pedido = self.retirar_pedido(id_pedido, operacion)
-        
+
         if pedido is None:
             return False
-        
+
         operacion.dato_afectado = pedido
         operacion.estado_anterior = pedido.estado
-        
+
         pedido.estado = EstadoPedido.CANCELADO
-        
+
         self._operaciones.apilar(operacion)
-        
+
         return True
-    
+
     def deshacer(self) -> bool:
         """Deshace la ultima operaciopn realizada"""
         # O(n) ya que puede recorrer la cola y el historial
-        
+
         if self._operaciones.esta_vacia():
             return False
-        
+
         operacion = self._operaciones.cima()
         pedido = operacion.dato_afectado
-        
+
         if operacion.tipo == "CREAR":
-            
+
             cliente = operacion.cliente
-            
+
             if cliente is None:
                 return False
-            
+
             if self.retirar_pedido(pedido.id) is None:
                 return False
-            
+
             cliente.historial.eliminar(pedido)
-        
+
         elif operacion.tipo == "ASIGNAR" or operacion.tipo == "CANCELAR":
-            
+
             posicion = operacion.posicion_anterior
-            
+
             if posicion is None:
                 return False
-            
+
             self.reinsertar_pedido(pedido, posicion)
-            
+
             pedido.estado = operacion.estado_anterior
-        
-        else: return False
-        
+
+        else:
+            return False
+
         self._operaciones.desapilar()
-        
+
         return True

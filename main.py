@@ -1,7 +1,8 @@
 from typing import Optional
+from math import isfinite
 
 from modelo.cliente import Cliente
-from modelo.pedido import Pedido
+from estructuras.lista_enlazada import ListaEnlazada
 from util.recursion import sumar_valores, contar_urgentes
 from servicios.directorio_clientes import DirectorioClientes
 from servicios.gestor_pedidos import GestorPedidos
@@ -227,6 +228,60 @@ def consultar_cliente(directorio: DirectorioClientes) -> None:
     print(cliente)
 
 
+def mostrar_clientes(clientes: ListaEnlazada[Cliente]) -> None:
+    """Muestra los clientes contenidos en una lista enlazada"""
+    # O(n) Ya que depende de la cantidad de clientes
+
+    if clientes.esta_vacia():
+        print("No se encontraron clientes.")
+        return
+
+    actual = clientes._cabeza
+
+    while actual is not None:
+        print(actual._dato)
+        actual = actual._siguiente
+
+    print(f"\nTotal de clientes: {len(clientes)}")
+
+
+def listar_clientes_ordenados(directorio: DirectorioClientes) -> None:
+    """Muestra los clientes ordenados por codigo."""
+    # O(n)
+    print("\n--- Reporte de clientes ordenados ---")
+
+    clientes = directorio.listar_clientes_ordenados()
+
+    mostrar_clientes(clientes)
+
+
+def consultar_clientes_por_rango(directorio: DirectorioClientes) -> None:
+    """Muestra a los clientes dentro de un rango de codigos"""
+    # O(n) en el peor de los casos
+
+    print("\n--- Consulta de clientes por rango ---")
+
+    try:
+        inferior = int(input("Codigo minimo: "))
+        superior = int(input("Codigo maximo: "))
+
+    except ValueError:
+        print("Los codigos deben ser numero enteros.")
+        return
+
+    if inferior <= 0 or superior <= 0:
+        print("Los codigos deben ser mayores de cero.")
+        return
+
+    if inferior > superior:
+        print("El coduigo minimo no puede superar al maximo.")
+        return
+
+    clientes = directorio.clientes_por_rango(inferior, superior)
+
+    mostrar_clientes(clientes)
+
+
 def mostrar_menu() -> int:
     """Devuelve el cliente, su pedido y las demas opciones que hay en el main"""
     # O(1): Muestra unos datos fijos
@@ -242,7 +297,9 @@ def mostrar_menu() -> int:
     print("8. Mostrar el historial")
     print("9. Mostrar el total de pedidos")
     print("10. Pedidos urgentes")
-    print("11. salir")
+    print("11. Listar clientes ordenados")
+    print("12. Consultar clientes por rango")
+    print("13. Salir")
 
     try:
         return int(input("Elija una opción: "))
@@ -254,6 +311,7 @@ def mostrar_menu() -> int:
 def main() -> None:
     """Muestra el menu en un ciclo y atiende cada opcion hasta que se elige salir."""
     # O(n): Ya que recorre todas los metodos definidos
+
     directorio = DirectorioClientes()
     gestor = GestorPedidos()
 
@@ -292,6 +350,12 @@ def main() -> None:
             mostrar_urgentes(directorio)
 
         elif opcion == 11:
+            listar_clientes_ordenados(directorio)
+
+        elif opcion == 12:
+            consultar_clientes_por_rango(directorio)
+
+        elif opcion == 13:
             break
 
         else:

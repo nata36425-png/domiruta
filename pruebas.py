@@ -1,4 +1,10 @@
 from estructuras.lista_enlazada import ListaEnlazada
+from estructuras.tabla_hash import TablaHash
+from estructuras.cola import Cola
+from estructuras.cola_prioridad import ColaPrioridad
+from estructuras.pila import Pila
+from estructuras.arbol_bst import ArbolBST
+
 from modelo.cliente import Cliente
 from modelo.pedido import Pedido, EstadoPedido
 from modelo.operacion import Operacion
@@ -8,10 +14,7 @@ from util.recursion import (
     buscar_recursivo,
     invertir_lista,
 )
-from estructuras.pila import Pila
-from estructuras.tabla_hash import TablaHash
-from estructuras.cola import Cola
-from estructuras.cola_prioridad import ColaPrioridad
+
 from servicios.directorio_clientes import DirectorioClientes
 from servicios.gestor_pedidos import GestorPedidos
 
@@ -797,6 +800,7 @@ def prueba_cancelar_pedido():
 
     print("Prueba cancelar pedido: correcta")
 
+
 def prueba_deshacer_creacion():
     """Comprueba que se pueda deshacer la creación de un pedido."""
 
@@ -805,9 +809,7 @@ def prueba_deshacer_creacion():
 
     assert gestor.deshacer() is False
 
-    pedido = gestor.crear_pedido(
-        cliente, "Pizza", 25000, "Centro", False
-    )
+    pedido = gestor.crear_pedido(cliente, "Pizza", 25000, "Centro", False)
 
     assert gestor.deshacer() is True
 
@@ -819,23 +821,18 @@ def prueba_deshacer_creacion():
 
     print("Prueba deshacer creación: correcta")
 
+
 def prueba_deshacer_asignacion():
     """Comprueba que un pedido asignado recupere su posición."""
 
     gestor = GestorPedidos()
     cliente = Cliente(101, "Laura", "3001234567", "Centro")
 
-    p1 = gestor.crear_pedido(
-        cliente, "Pizza", 25000, "Centro", False
-    )
+    p1 = gestor.crear_pedido(cliente, "Pizza", 25000, "Centro", False)
 
-    p2 = gestor.crear_pedido(
-        cliente, "Pasta", 18000, "Centro", True
-    )
+    p2 = gestor.crear_pedido(cliente, "Pasta", 18000, "Centro", True)
 
-    p3 = gestor.crear_pedido(
-        cliente, "Arepa", 12000, "Centro", True
-    )
+    p3 = gestor.crear_pedido(cliente, "Arepa", 12000, "Centro", True)
 
     assert gestor.asignar_siguiente() is p2
     assert p2.estado == EstadoPedido.ASIGNADO
@@ -854,23 +851,18 @@ def prueba_deshacer_asignacion():
 
     print("Prueba deshacer asignación: correcta")
 
+
 def prueba_deshacer_cancelacion():
     """Comprueba que un pedido cancelado recupere su posición."""
 
     gestor = GestorPedidos()
     cliente = Cliente(101, "Laura", "3001234567", "Centro")
 
-    p1 = gestor.crear_pedido(
-        cliente, "Pizza", 25000, "Centro", False
-    )
+    p1 = gestor.crear_pedido(cliente, "Pizza", 25000, "Centro", False)
 
-    p2 = gestor.crear_pedido(
-        cliente, "Pasta", 18000, "Centro", False
-    )
+    p2 = gestor.crear_pedido(cliente, "Pasta", 18000, "Centro", False)
 
-    p3 = gestor.crear_pedido(
-        cliente, "Arepa", 12000, "Centro", False
-    )
+    p3 = gestor.crear_pedido(cliente, "Arepa", 12000, "Centro", False)
 
     assert gestor.cancelar_pedido(p2.id) is True
     assert p2.estado == EstadoPedido.CANCELADO
@@ -889,7 +881,843 @@ def prueba_deshacer_cancelacion():
     assert gestor.asignar_siguiente() is p3
 
     print("Prueba deshacer cancelación: correcta")
-     
+
+
+def probar_insercion_bst() -> None:
+    """Comprueba la inserción de elementos en el BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Comprobar árbol vacío.
+    assert arbol._raiz is None
+
+    # Insertar elementos.
+    assert arbol.insertar(50) is True
+    assert arbol.insertar(30) is True
+    assert arbol.insertar(70) is True
+    assert arbol.insertar(20) is True
+    assert arbol.insertar(40) is True
+    assert arbol.insertar(60) is True
+    assert arbol.insertar(80) is True
+
+    # Comprobar la estructura.
+    assert arbol._raiz._dato == 50
+    assert arbol._raiz._izquierdo._dato == 30
+    assert arbol._raiz._derecho._dato == 70
+
+    assert arbol._raiz._izquierdo._izquierdo._dato == 20
+    assert arbol._raiz._izquierdo._derecho._dato == 40
+
+    assert arbol._raiz._derecho._izquierdo._dato == 60
+    assert arbol._raiz._derecho._derecho._dato == 80
+
+    # Comprobar que no acepta duplicados.
+    assert arbol.insertar(50) is False
+    assert arbol.insertar(30) is False
+
+    print("Pruebas de inserción BST superadas.")
+
+
+def probar_busqueda_bst() -> None:
+    """Comprueba la búsqueda de elementos en el BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Buscar en un árbol vacío.
+    assert arbol.buscar(50) is None
+
+    # Insertar elementos.
+    arbol.insertar(50)
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    # Buscar la raíz.
+    assert arbol.buscar(50) == 50
+
+    # Buscar en el subárbol izquierdo.
+    assert arbol.buscar(20) == 20
+    assert arbol.buscar(40) == 40
+
+    # Buscar en el subárbol derecho.
+    assert arbol.buscar(60) == 60
+    assert arbol.buscar(80) == 80
+
+    # Buscar datos inexistentes.
+    assert arbol.buscar(35) is None
+    assert arbol.buscar(100) is None
+
+    print("Pruebas de busqueda BST superadas.")
+
+
+def probar_minimo_maximo_bst() -> None:
+    """Comprueba el mínimo y máximo del árbol BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    assert arbol.minimo() is None
+    assert arbol.maximo() is None
+
+    # Árbol con un solo nodo.
+    arbol.insertar(50)
+
+    assert arbol.minimo() == 50
+    assert arbol.maximo() == 50
+
+    # Insertar más elementos.
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    # Comprobar mínimo y máximo.
+    assert arbol.minimo() == 20
+    assert arbol.maximo() == 80
+
+    # Eliminar el mínimo.
+    assert arbol.eliminar(20) is True
+    assert arbol.minimo() == 30
+
+    # Eliminar el máximo.
+    assert arbol.eliminar(80) is True
+    assert arbol.maximo() == 70
+
+    print("Pruebas de minimo y maximo BST superadas.")
+
+
+def probar_eliminacion_bst() -> None:
+    """Comprueba los tres casos de eliminación del BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Eliminar en un árbol vacío.
+    assert arbol.eliminar(50) is False
+
+    arbol.insertar(50)
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    # Caso 1: eliminar un nodo sin hijos.
+    assert arbol.eliminar(20) is True
+    assert arbol.buscar(20) is None
+    assert arbol._raiz._izquierdo._izquierdo is None
+
+    # Caso 2: eliminar un nodo con un hijo.
+    assert arbol.eliminar(30) is True
+    assert arbol.buscar(30) is None
+    assert arbol._raiz._izquierdo._dato == 40
+
+    # Caso 3: eliminar un nodo con dos hijos.
+    assert arbol.eliminar(50) is True
+    assert arbol.buscar(50) is None
+    assert arbol._raiz._dato == 60
+
+    # Comprobar que el sucesor original fue eliminado.
+    assert arbol._raiz._derecho._izquierdo is None
+
+    # Comprobar que los demás datos permanecen.
+    assert arbol.buscar(40) == 40
+    assert arbol.buscar(60) == 60
+    assert arbol.buscar(70) == 70
+    assert arbol.buscar(80) == 80
+
+    # Eliminar un elemento inexistente.
+    assert arbol.eliminar(999) is False
+
+    # Eliminar los elementos restantes.
+    assert arbol.eliminar(40) is True
+    assert arbol.eliminar(60) is True
+    assert arbol.eliminar(70) is True
+    assert arbol.eliminar(80) is True
+
+    # Comprobar que el árbol quedó vacío.
+    assert arbol._raiz is None
+
+    print("Pruebas de eliminacion BST superadas.")
+
+
+def probar_altura_bst() -> None:
+    """Comprueba el cálculo de la altura del BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    assert arbol.altura() == -1
+
+    # Árbol con un solo nodo.
+    arbol.insertar(50)
+    assert arbol.altura() == 0
+
+    # Árbol con dos niveles.
+    arbol.insertar(30)
+    arbol.insertar(70)
+
+    assert arbol.altura() == 1
+
+    # Árbol con tres niveles.
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    assert arbol.altura() == 2
+
+    # Aumentar la altura.
+    arbol.insertar(10)
+
+    assert arbol.altura() == 3
+
+    # Comprobar la altura después de eliminar.
+    arbol.eliminar(10)
+
+    assert arbol.altura() == 2
+
+    print("Pruebas de altura BST superadas.")
+
+
+def probar_conteos_bst() -> None:
+    """Comprueba el conteo de nodos y hojas del BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    assert arbol.contar_nodos() == 0
+    assert arbol.contar_hojas() == 0
+
+    # Árbol con un solo nodo.
+    arbol.insertar(50)
+
+    assert arbol.contar_nodos() == 1
+    assert arbol.contar_hojas() == 1
+
+    # Insertar más elementos.
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    assert arbol.contar_nodos() == 7
+    assert arbol.contar_hojas() == 4
+
+    # Eliminar una hoja.
+    arbol.eliminar(20)
+
+    assert arbol.contar_nodos() == 6
+    assert arbol.contar_hojas() == 3
+
+    # Eliminar un nodo con un hijo.
+    arbol.eliminar(30)
+
+    assert arbol.contar_nodos() == 5
+    assert arbol.contar_hojas() == 3
+
+    # Intentar insertar un duplicado.
+    assert arbol.insertar(50) is False
+    assert arbol.contar_nodos() == 5
+
+    print("Pruebas de conteo de nodos y hojas superadas.")
+
+
+def probar_preorden_bst() -> None:
+    """Comprueba el recorrido preorden del BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    resultado = arbol.preorden()
+    assert resultado.esta_vacia()
+
+    # Árbol con un solo nodo.
+    arbol.insertar(50)
+
+    resultado = arbol.preorden()
+
+    assert len(resultado) == 1
+    assert resultado.obtener(0) == 50
+
+    # Insertar más elementos.
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    resultado = arbol.preorden()
+
+    # Comprobar la cantidad de elementos.
+    assert len(resultado) == 7
+
+    # Comprobar el orden del recorrido.
+    assert resultado.obtener(0) == 50
+    assert resultado.obtener(1) == 30
+    assert resultado.obtener(2) == 20
+    assert resultado.obtener(3) == 40
+    assert resultado.obtener(4) == 70
+    assert resultado.obtener(5) == 60
+    assert resultado.obtener(6) == 80
+
+    # Comprobar que el recorrido no modifica el árbol.
+    assert arbol.contar_nodos() == 7
+    assert arbol._raiz._dato == 50
+
+    print("Pruebas de recorrido preorden superadas.")
+
+
+def probar_inorden_bst() -> None:
+    """Comprueba el recorrido inorden del BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    resultado = arbol.inorden()
+    assert resultado.esta_vacia()
+
+    # Árbol con un solo nodo.
+    arbol.insertar(50)
+
+    resultado = arbol.inorden()
+
+    assert len(resultado) == 1
+    assert resultado.obtener(0) == 50
+
+    # Insertar más elementos.
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    resultado = arbol.inorden()
+
+    # Comprobar cantidad de elementos.
+    assert len(resultado) == 7
+
+    # Comprobar el orden ascendente.
+    assert resultado.obtener(0) == 20
+    assert resultado.obtener(1) == 30
+    assert resultado.obtener(2) == 40
+    assert resultado.obtener(3) == 50
+    assert resultado.obtener(4) == 60
+    assert resultado.obtener(5) == 70
+    assert resultado.obtener(6) == 80
+
+    # Comprobar el recorrido después de eliminar.
+    assert arbol.eliminar(50) is True
+
+    resultado = arbol.inorden()
+
+    assert len(resultado) == 6
+
+    assert resultado.obtener(0) == 20
+    assert resultado.obtener(1) == 30
+    assert resultado.obtener(2) == 40
+    assert resultado.obtener(3) == 60
+    assert resultado.obtener(4) == 70
+    assert resultado.obtener(5) == 80
+
+    print("Pruebas de recorrido inorden superadas.")
+
+
+def probar_postorden_bst() -> None:
+    """Comprueba el recorrido postorden del BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    resultado = arbol.postorden()
+    assert resultado.esta_vacia()
+
+    # Árbol con un solo nodo.
+    arbol.insertar(50)
+
+    resultado = arbol.postorden()
+
+    assert len(resultado) == 1
+    assert resultado.obtener(0) == 50
+
+    # Insertar más elementos.
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    resultado = arbol.postorden()
+
+    # Comprobar cantidad de elementos.
+    assert len(resultado) == 7
+
+    # Comprobar el orden del recorrido.
+    assert resultado.obtener(0) == 20
+    assert resultado.obtener(1) == 40
+    assert resultado.obtener(2) == 30
+    assert resultado.obtener(3) == 60
+    assert resultado.obtener(4) == 80
+    assert resultado.obtener(5) == 70
+    assert resultado.obtener(6) == 50
+
+    # Comprobar que el árbol no fue modificado.
+    assert arbol.contar_nodos() == 7
+    assert arbol._raiz._dato == 50
+
+    print("Pruebas de recorrido postorden superadas.")
+
+
+def probar_por_niveles_bst() -> None:
+    """Comprueba el recorrido por niveles del BST."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    resultado = arbol.por_niveles()
+    assert resultado.esta_vacia()
+
+    # Árbol con un solo nodo.
+    arbol.insertar(50)
+
+    resultado = arbol.por_niveles()
+
+    assert len(resultado) == 1
+    assert resultado.obtener(0) == 50
+
+    # Insertar más elementos.
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    resultado = arbol.por_niveles()
+
+    # Comprobar cantidad de elementos.
+    assert len(resultado) == 7
+
+    # Comprobar el orden del recorrido.
+    assert resultado.obtener(0) == 50
+    assert resultado.obtener(1) == 30
+    assert resultado.obtener(2) == 70
+    assert resultado.obtener(3) == 20
+    assert resultado.obtener(4) == 40
+    assert resultado.obtener(5) == 60
+    assert resultado.obtener(6) == 80
+
+    # Agregar un cuarto nivel.
+    arbol.insertar(10)
+
+    resultado = arbol.por_niveles()
+
+    assert len(resultado) == 8
+    assert resultado.obtener(7) == 10
+
+    # Comprobar que no se modificó el árbol.
+    assert arbol.contar_nodos() == 8
+    assert arbol._raiz._dato == 50
+
+    print("Pruebas de recorrido por niveles superadas.")
+
+
+def probar_rango_bst() -> None:
+    """Comprueba la búsqueda por rango con poda."""
+
+    arbol = ArbolBST[int]()
+
+    # Árbol vacío.
+    assert arbol.buscar_rango(20, 60).esta_vacia()
+
+    arbol.insertar(50)
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    # Rango intermedio.
+    resultado = arbol.buscar_rango(35, 65)
+
+    assert len(resultado) == 3
+    assert resultado.obtener(0) == 40
+    assert resultado.obtener(1) == 50
+    assert resultado.obtener(2) == 60
+
+    # Comprobar que incluye ambos límites.
+    resultado = arbol.buscar_rango(30, 70)
+
+    assert len(resultado) == 5
+    assert resultado.obtener(0) == 30
+    assert resultado.obtener(4) == 70
+
+    # Rango con todos los elementos.
+    resultado = arbol.buscar_rango(0, 100)
+
+    assert len(resultado) == 7
+
+    # Rango sin resultados.
+    assert arbol.buscar_rango(81, 100).esta_vacia()
+
+    # Rango inválido.
+    assert arbol.buscar_rango(80, 20).esta_vacia()
+
+    # Límites iguales.
+    resultado = arbol.buscar_rango(50, 50)
+
+    assert len(resultado) == 1
+    assert resultado.obtener(0) == 50
+
+    # Comprobar que el árbol no fue modificado.
+    assert arbol.contar_nodos() == 7
+
+    print("Pruebas de busqueda por rango superadas.")
+
+
+def probar_integracion_directorio_bst() -> None:
+    """Comprueba la integración de la tabla hash y el BST."""
+
+    directorio = DirectorioClientes()
+
+    # Directorio vacío.
+    assert directorio.cantidad_clientes() == 0
+    assert directorio.listar_clientes_ordenados().esta_vacia()
+    assert directorio.clientes_por_rango(100, 200).esta_vacia()
+
+    # Crear clientes.
+    cliente1 = Cliente(105, "Laura", "3001234567", "Centro")
+    cliente2 = Cliente(102, "Daniel", "3101234567", "Palermo")
+    cliente3 = Cliente(108, "Valentina", "3201234567", "Chipre")
+    cliente4 = Cliente(101, "Camila", "3011234567", "Milan")
+    cliente5 = Cliente(103, "Santiago", "3021234567", "Centro")
+
+    # Registrar clientes.
+    assert directorio.registrar_cliente(cliente1) is True
+    assert directorio.registrar_cliente(cliente2) is True
+    assert directorio.registrar_cliente(cliente3) is True
+    assert directorio.registrar_cliente(cliente4) is True
+    assert directorio.registrar_cliente(cliente5) is True
+
+    # Comprobar cantidad en ambas estructuras.
+    assert directorio.cantidad_clientes() == 5
+    assert directorio._arbol.contar_nodos() == 5
+
+    # Comprobar búsqueda por tabla hash.
+    assert directorio.buscar_cliente(105) is cliente1
+    assert directorio.buscar_cliente(102) is cliente2
+    assert directorio.buscar_cliente(999) is None
+
+    # Comprobar reporte ordenado.
+    resultado = directorio.listar_clientes_ordenados()
+
+    assert len(resultado) == 5
+
+    assert resultado.obtener(0).codigo == 101
+    assert resultado.obtener(1).codigo == 102
+    assert resultado.obtener(2).codigo == 103
+    assert resultado.obtener(3).codigo == 105
+    assert resultado.obtener(4).codigo == 108
+
+    # Comprobar búsqueda por rango.
+    resultado = directorio.clientes_por_rango(102, 105)
+
+    assert len(resultado) == 3
+    assert resultado.obtener(0).codigo == 102
+    assert resultado.obtener(1).codigo == 103
+    assert resultado.obtener(2).codigo == 105
+
+    # Verificar que ambas estructuras comparten el objeto.
+    assert resultado.obtener(2) is cliente1
+    assert resultado.obtener(2) is directorio.buscar_cliente(105)
+
+    # Comprobar rango sin resultados.
+    assert directorio.clientes_por_rango(200, 300).esta_vacia()
+
+    # Comprobar rango inválido.
+    assert directorio.clientes_por_rango(108, 101).esta_vacia()
+
+    # Rechazar duplicados.
+    duplicado = Cliente(105, "Otro", "123", "Centro")
+
+    assert directorio.registrar_cliente(duplicado) is False
+
+    # Rechazar códigos negativos.
+    invalido = Cliente(-1, "Otro", "123", "Centro")
+
+    assert directorio.registrar_cliente(invalido) is False
+
+    # Verificar que ambas estructuras siguen sincronizadas.
+    assert directorio.cantidad_clientes() == 5
+    assert directorio._arbol.contar_nodos() == 5
+
+    print("Pruebas de integracion DirectorioClientes y BST superadas.")
+
+
+# ============================================
+# PRUEBAS OBLIGATORIAS DEL PROYECTO DOMIRUTA
+# ============================================
+
+
+def prueba_obligatoria_1() -> None:
+    """Comprueba la eliminacion en una lista vacia."""
+
+    lista = ListaEnlazada[int]()
+
+    assert lista.eliminar(10) is False
+    assert lista.esta_vacia()
+    assert len(lista) == 0
+
+    print("[OK] Prueba 1: eliminarde una lista vacia.")
+
+
+def prueba_obligatoria_2() -> None:
+    """Comprueba la inversion recursiva de una lista."""
+
+    lista = ListaEnlazada[int]()
+
+    lista.insertar_final(1)
+    lista.insertar_final(2)
+    lista.insertar_final(3)
+    lista.insertar_final(4)
+
+    # Invertir recursivamnete los enlaces
+    anterior_cabeza = lista._cabeza
+
+    lista._cabeza = invertir_lista(lista._cabeza)
+    lista._cola = anterior_cabeza
+
+    # Comprobar el resultado
+
+    assert len(lista) == 4
+
+    assert lista.obtener(0) == 4
+    assert lista.obtener(1) == 3
+    assert lista.obtener(2) == 2
+    assert lista.obtener(3) == 1
+
+    assert lista._cabeza._dato == 4
+    assert lista._cola._dato == 1
+    assert lista._cola._siguiente is None
+
+    print("[OK] Prueba 2: inversion recursiva.")
+    print("     Resultado: 4 -> 3 -> 2 -> 1")
+
+
+def prueba_obligatoria_3() -> None:
+    """Comprueba la cancelación de un pedido y su recuperación."""
+
+    gestor = GestorPedidos()
+
+    cliente = Cliente(101, "Laura", "3001234567", "Centro")
+
+    # Crear pedido.
+    pedido = gestor.crear_pedido(cliente, "Pizza", 25000, "Palermo", False)
+
+    assert pedido.estado == EstadoPedido.EN_ESPERA
+
+    # Cancelar pedido.
+    assert gestor.cancelar_pedido(pedido.id) is True
+    assert pedido.estado == EstadoPedido.CANCELADO
+    assert gestor._cola.esta_vacia()
+
+    # Deshacer cancelación.
+    assert gestor.deshacer() is True
+    assert pedido.estado == EstadoPedido.EN_ESPERA
+
+    # Comprobar que regresó a la cola.
+    assert len(gestor._cola) == 1
+
+    # Comprobar que permanece en el historial.
+    assert len(cliente.historial) == 1
+    assert cliente.historial.obtener(0) is pedido
+
+    print("[OK] Prueba 3: crear, cancelar y deshacer.")
+    print("     Estado final: EN_ESPERA")
+
+
+def prueba_obligatoria_4() -> None:
+    """Comprueba el funcionamiento de la cola de prioridad."""
+
+    cola = ColaPrioridad[str]()
+
+    cola.encolar("A", False)
+    cola.encolar("B", True)
+    cola.encolar("C", False)
+    cola.encolar("D", True)
+
+    assert len(cola) == 4
+
+    # Desencolar respetando prioridad y orden FIFO.
+    assert cola.desencolar() == "B"
+    assert cola.desencolar() == "D"
+    assert cola.desencolar() == "A"
+    assert cola.desencolar() == "C"
+
+    assert cola.esta_vacia()
+
+    print("[OK] Prueba 4: cola de prioridad.")
+    print("     Orden de salida: B, D, A, C")
+
+
+def prueba_obligatoria_5() -> None:
+    """Comprueba el manejo de colisiones de la tabla hash."""
+
+    tabla = TablaHash[str](11)
+
+    tabla.insertar(3, "Cliente A")
+    tabla.insertar(14, "Cliente B")
+    tabla.insertar(25, "Cliente C")
+
+    # Comprobar la posición de las tres claves.
+    assert tabla._hash(3) == 3
+    assert tabla._hash(14) == 3
+    assert tabla._hash(25) == 3
+
+    # Comprobar que quedaron en la misma cubeta.
+    cubeta = tabla._tabla[3]
+
+    assert cubeta is not None
+    assert len(cubeta) == 3
+
+    # Comprobar las búsquedas.
+    assert tabla.buscar(3) == "Cliente A"
+    assert tabla.buscar(14) == "Cliente B"
+    assert tabla.buscar(25) == "Cliente C"
+
+    assert len(tabla) == 3
+
+    print("[OK] Prueba 5: colisiones en tabla hash.")
+    print("     Claves 3, 14 y 25 almacenadas en la posicion 3.")
+
+
+def prueba_obligatoria_6() -> None:
+    """Comprueba el redimensionamiento de la tabla hash."""
+
+    tabla = TablaHash[int](11)
+
+    capacidad_inicial = tabla._capacidad
+
+    # Insertar 12 elementos.
+    for codigo in range(1, 13):
+        tabla.insertar(codigo, codigo * 10)
+
+    # Comprobar que aumentó la capacidad.
+    assert tabla._capacidad > capacidad_inicial
+
+    # Comprobar que conserva los 12 elementos.
+    assert len(tabla) == 12
+
+    # Verificar que todos los datos se pueden recuperar.
+    for codigo in range(1, 13):
+        assert tabla.buscar(codigo) == codigo * 10
+
+    assert tabla.factor_carga() <= 0.75
+
+    print("[OK] Prueba 6: redimensionamiento de tabla hash.")
+    print(f"     Capacidad inicial: {capacidad_inicial}")
+    print(f"     Capacidad final: {tabla._capacidad}")
+    print(f"     Elementos conservados: {len(tabla)}")
+
+
+def prueba_obligatoria_7() -> None:
+    """Comprueba la inserción y el recorrido inorden del BST."""
+
+    arbol = ArbolBST[int]()
+
+    arbol.insertar(50)
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    resultado = arbol.inorden()
+
+    assert len(resultado) == 7
+
+    assert resultado.obtener(0) == 20
+    assert resultado.obtener(1) == 30
+    assert resultado.obtener(2) == 40
+    assert resultado.obtener(3) == 50
+    assert resultado.obtener(4) == 60
+    assert resultado.obtener(5) == 70
+    assert resultado.obtener(6) == 80
+
+    print("[OK] Prueba 7: recorrido inorden del BST.")
+    print("     Resultado: 20, 30, 40, 50, 60, 70, 80")
+
+
+def prueba_obligatoria_8() -> None:
+    """Comprueba la eliminación de la raíz con dos hijos."""
+
+    arbol = ArbolBST[int]()
+
+    arbol.insertar(50)
+    arbol.insertar(30)
+    arbol.insertar(70)
+    arbol.insertar(20)
+    arbol.insertar(40)
+    arbol.insertar(60)
+    arbol.insertar(80)
+
+    # Eliminar la raíz.
+    assert arbol.eliminar(50) is True
+
+    # Comprobar que el dato eliminado ya no existe.
+    assert arbol.buscar(50) is None
+
+    # Comprobar la nueva raíz.
+    assert arbol._raiz._dato == 60
+
+    resultado = arbol.inorden()
+
+    assert len(resultado) == 6
+
+    assert resultado.obtener(0) == 20
+    assert resultado.obtener(1) == 30
+    assert resultado.obtener(2) == 40
+    assert resultado.obtener(3) == 60
+    assert resultado.obtener(4) == 70
+    assert resultado.obtener(5) == 80
+
+    print("[OK] Prueba 8: eliminacion de la raiz del BST.")
+    print("     Resultado: 20, 30, 40, 60, 70, 80")
+
+
+def ejecutar_pruebas_obligatorias() -> None:
+    """Ejecuta los ocho casos exigidos en el documento."""
+
+    print("\n============================================")
+    print("     PRUEBAS OBLIGATORIAS DE DOMIRUTA")
+    print("============================================\n")
+
+    prueba_obligatoria_1()
+    prueba_obligatoria_2()
+    prueba_obligatoria_3()
+    prueba_obligatoria_4()
+    prueba_obligatoria_5()
+    prueba_obligatoria_6()
+    prueba_obligatoria_7()
+    prueba_obligatoria_8()
+
+    print("\n============================================")
+    print("     8 DE 8 PRUEBAS OBLIGATORIAS SUPERADAS")
+    print("============================================")
+
+
 if __name__ == "__main__":
     probar_lista_enlazada()
     probar_cliente()
@@ -915,3 +1743,16 @@ if __name__ == "__main__":
     prueba_deshacer_creacion()
     prueba_deshacer_asignacion()
     prueba_deshacer_cancelacion()
+    probar_insercion_bst()
+    probar_busqueda_bst()
+    probar_minimo_maximo_bst()
+    probar_eliminacion_bst()
+    probar_altura_bst()
+    probar_conteos_bst()
+    probar_preorden_bst()
+    probar_inorden_bst()
+    probar_postorden_bst()
+    probar_por_niveles_bst()
+    probar_rango_bst()
+    probar_integracion_directorio_bst()
+    ejecutar_pruebas_obligatorias()
