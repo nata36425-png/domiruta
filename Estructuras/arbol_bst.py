@@ -17,7 +17,7 @@ class ArbolBST(Generic[T]):
 
     def insertar(self, dato: T) -> bool:
         """Insertar un dato respetando el BST"""
-        # O(n) Ya que usa la altura del arbol
+        # O( log n) O(n) Ya que usa la altura del arbol
 
         if self._raiz is None:
             self._raiz = NodoArbol(dato)

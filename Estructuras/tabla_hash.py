@@ -83,6 +83,9 @@ class TablaHash(Generic[T]):
         return None
 
     def eliminar(self, clave: int) -> bool:
+        
+        """Elimina un dato de la tabla"""
+        # O(1)
 
         indice = self._hash(clave)
         lista = self._tabla[indice]

@@ -40,6 +40,57 @@ Python genera una excepción llamada "RecursionError" e interrumpe la ejecución
 
 Si un cliente tiene un historial con una cantidad muy grande de pedidos, las funciones recursivas que se llaman podrian superar el limite de profundidad permitido por Python.
 
+# Fase 2: Pilas, colas y tabla hash
+
+# Pila
+| Estructura | Método | Complejidad | Justificación |
+|---|---|---|---|
+| Pila | __init__ | O(1) | Ya que inicializamos los atributos
+| Pila | apilar | O(1) | Ya que Inserta el nodo sin recorrer nada |
+| Pila | desapilar | O(1) | Ya que elimina el nodo de la cima sin recorrer nada |
+| Pila | cima | O(1) | Ya que accede de una vez a la cima sin recorridos |
+| Pila | esta_vacia | O(1) | Ya que comprueba directamente la cima |
+| Pila | __len__ | O(1) | Ya que retorna directamente su tamaño |
+
+Todas las operaciones principales tienen complejidad constante debido a que se realizan directamente sobre la cima de la pila.
+
+# Cola
+| Estructura | Método | Complejidad | Justificación |
+|---|---|---|---|
+
+| Cola | | __init__ | O(1) | Ya que inicializa los atributos |
+| Cola | encolar | O(1) | usa la referencia al fin, sin recorrer nada |
+| Cola | desencolar | O(1) | solo mueve la referencia al frente |
+| Cola | frente | O(1) | solo lee la referencia al frente |
+| Cola | esta_vacia | O(1) | Mira el frente de la cola para ver si esta vacia o no |
+| Cola | __len__ | O(1) | Retorna el tamaño |
+
+Mantener referencias al frente y al final permite realizar las operaciones de inserción y eliminación sin recorrer toda la estructura.
+
+# Cola de prioridad
+| Estructura | Método | Complejidad | Justificación |
+|---|---|---|---|
+
+| ColaPrioridad | __init__ | O(1) | Inicializa los atributos |
+| ColaPrioridad | encolar | O(1) | solo encola en una de las dos colas internas |
+| ColaPrioridad |desencolar | O(1) | revisa urgentes primero, luego normales |
+| ColaPrioridad | esta_vacia | O(1) | Mira el frente de la cola de prioridad |
+| ColaPrioridad | __len__ | O(1) | Retorna el total de ambas colas |
+
+# TablaHash
+| Estructura | Método | Complejidad | Justificación |
+|---|---|---|---|
+
+| TablaHash | __init__ | o(1) | Ya que inicia el arreglo con tamaño fijo con 11 posiciones |
+| TablaHash | __hash | o(1) | Ya que realiza una operación |
+| TablaHash | insertar | o(1) | ya que solo se inserta y con redimensionamiento ella misma crece |
+| TablaHash | buscar | o(1) | Ya que busca directamente la clave en la posición que se da |
+| TablaHash | eliminar | o(1) | Ya que elimina el dato en la posicion dada |
+| TablaHash | factor_carga | o(1) | Ya que realiza una operación |
+| TablaHash | __len__ | o(1) | Mira la cantidad de datos de la tabla |
+| TablaHash | es_primo | o(1) | Ya que mira el numero e indica si es primo o no |
+| TablaHash | _redimensionar | o(n) | Ya que debe ordenar de nuevo cada elemento |
+
 
 # Experimento de rendimiento Lista enlazada vs Tabla hash
 
@@ -79,6 +130,55 @@ En esta ejecución, la tabla hash presentó un factor de aceleración de aproxim
 
 Esta diferencia se debe a que la lista enlazada realiza un recorrido secuencial de sus nodos hasta encontrar el cliente solicitado. Por otro lado, la tabla hash utiliza una función módulo para calcular directamente la posición donde puede encontrarse el cliente, reduciendo la cantidad de comparaciones necesarias.
 
+# Fase 3: Arbol binario de busqueda BST
 
+| Estructura | Método | Complejidad | Justificación |
+|---|---|---|---|
 
+| ArbolsBst | __init__ | O(1) | Ya que solo establecemos atributos | 
+| ArbolsBst | insertar | O(log n) O(n) | Ya que usa la altura del arbol
+ | 
+| ArbolsBst | buscar | O(n) | Ya que depende de la altura del arbol | 
+| ArbolsBst | eliminar | O(n) | Ya que depende de la altura del arbol  | 
+| ArbolsBst | minimo | O(n) | Ya que depende de la altura del arbol | 
+| ArbolsBst | maximo | O(n) | Ya que depende de la altura del arbol | 
+| ArbolsBst | altura | O(n) | Ya que depende de la cantidad de aristas | 
+| ArbolsBst | contar_nodos | O(n) | Ya que recorre todos los nodos del arbol una vez | 
+| ArbolsBst | contar_hojas | O(n) | Ya que debe recorrer cada nodo | 
+| ArbolsBst | preorden | O(n) | Ya que debe recorrer los nodos  | 
+| ArbolsBst | inorden | O(n) | Ya que debe recorrer los nodos  | 
+| ArbolsBst | postorden | O(n) | Ya que debe recorrer los nodos  | 
+| ArbolsBst | por_niveles | O(n) | Ya que cada nodo se encola y desencola y se almacena una sola vez  | 
+| ArbolsBst | buscar_rango | O(n) | en el peor de los casos debe recorrer todos los nodos | 
+
+# Fase 3: DirectorioClientes
+
+| Método | Complejidad temporal |
+|---|---|
+| DirectorioClientes | __init__ | O(1) | Iniciamos una tabla hash de capacidad fija |
+| DirectorioClientes | registrar_cliente | O(1) esperado amortizado | Sin contar la busqueda del codigo y solo registramos al cliente |
+| DirectorioClientes | buscar_cliente | O(1) promedio, O(n) peor caso |  Ya que en el peor de los casos debe buscar a todos los clientes |
+| DirectorioClientes | cantidad_clientes | O(1) | Consulta el tamaño de la tabla |
+| DirectorioClientes |  listar_clientes_ordenados | O(n) | Ya que losta cliente por clinete
+| DirectorioClientes | clientes_por_rango | O(n) | En el peor de los casos que deba recorrer todos los nodos |
+
+El registro de clientes depende de la altura del BST y del costo de inserción en la tabla hash.
+
+En caso de que la tabla hash necesite redimensionarse, el registro tendrá un costo adicional temporal asociado a la reubicación de elementos y al cálculo de la nueva capacidad.
+
+# Fase 3: GestorPedidos
+
+El gestor de pedidos integra las listas enlazadas, la pila y la cola de prioridad.
+
+| Método | Complejidad temporal |
+|---|---|
+
+| GestorPedidos | __init__ | O(1) | inicia los atributos |
+| GestorPedidos | crear_pedido | O(1) | Ya que solo crea el pedido, sin recorrer |
+| GestorPedidos | asignar_siguiente | O(1) | ya que desencola un pedido y apila la operacion correspondiente |
+| GestorPedidos | cancelar_pedido | O(n) | Ya que debe buscar el pedido y lo retira de la cola |
+| GestorPedidos | _retirar_pedido | O(n) | Ya que debe recorrer los pedidos que hay pendientes |
+| GestorPedidos | _reinsertar_pedido | O(n) |  recorre la cola para volver a reinsertarlo |
+| GestorPedidos | deshacer | O(n) | ya que puede recorrer la cola y el historial |
+| GestorPedidos | ver_cola | O(n) en el peor caso de concatenación | ya que concatena cadenas en la cola |
 
