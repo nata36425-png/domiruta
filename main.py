@@ -282,7 +282,7 @@ def consultar_clientes_por_rango(directorio: DirectorioClientes) -> None:
 
 
 def mostrar_menu() -> int:
-    """Devuelve el cliente, su pedido y las demas opciones que hay en el main"""
+    """Devuelve las opciones que hay en el main"""
     # O(1): Muestra unos datos fijos
 
     print("\n==== DomiRuta ====")
@@ -309,7 +309,7 @@ def mostrar_menu() -> int:
 
 def main() -> None:
     """Muestra el menu en un ciclo y atiende cada opcion hasta que se elige salir."""
-    # O(n): Ya que recorre todas los metodos definidos
+    # O(1): Ya que recorre todas los metodos definidos
 
     directorio = DirectorioClientes()
     gestor = GestorPedidos()
