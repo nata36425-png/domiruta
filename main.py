@@ -1,5 +1,4 @@
 from typing import Optional
-from math import isfinite
 
 from modelo.cliente import Cliente
 from estructuras.lista_enlazada import ListaEnlazada
@@ -274,7 +273,7 @@ def consultar_clientes_por_rango(directorio: DirectorioClientes) -> None:
         return
 
     if inferior > superior:
-        print("El coduigo minimo no puede superar al maximo.")
+        print("El codigo minimo no puede superar al maximo.")
         return
 
     clientes = directorio.clientes_por_rango(inferior, superior)
